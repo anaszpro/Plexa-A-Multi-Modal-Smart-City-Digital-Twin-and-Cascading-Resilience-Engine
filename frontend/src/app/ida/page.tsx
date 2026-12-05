@@ -15,6 +15,7 @@ import {
 
 const REPLAY_START_MS = Date.parse("2021-09-01T04:00:00Z");
 const FRAME_COUNT = 48;
+const MAX_ROUTE_SNAP_DISTANCE_M = 250;
 const LAST_FRAME_INDEX = FRAME_COUNT - 1;
 const DEFAULT_FRAME_INDEX = 22; // 2021-09-02 02:00 UTC
 
@@ -232,9 +233,15 @@ export default function IdaPage() {
 
       if (controller.signal.aborted) return;
 
-      const [closest] = result.candidates;
+      const nearbyCandidates = result.candidates.filter(
+        (candidate) => candidate.distance_from_pin_m <= MAX_ROUTE_SNAP_DISTANCE_M,
+      );
+      const [closest] = nearbyCandidates;
+
       if (!closest) {
-        setCandidateError("No nearby road found. Try another spot on the map.");
+        setCandidateError(
+          `Choose a spot closer to a road. The nearest road point must be within ${MAX_ROUTE_SNAP_DISTANCE_M} m.`,
+        );
         return;
       }
 
@@ -247,10 +254,10 @@ export default function IdaPage() {
       setSelectionRole(null);
       if (role === "origin") {
         setOrigin(closest);
-        setOriginCandidates(result.candidates);
+        setOriginCandidates(nearbyCandidates);
       } else {
         setDestination(closest);
-        setDestinationCandidates(result.candidates);
+        setDestinationCandidates(nearbyCandidates);
       }
       nextRouteControlRef.current = role === "origin" && !destination
         ? "destination"
@@ -317,6 +324,7 @@ export default function IdaPage() {
       }
     }
   }
+
   const resetRoutePlanner = useCallback(() => {
     candidateControllerRef.current?.abort();
     candidateControllerRef.current = null;
@@ -369,7 +377,6 @@ export default function IdaPage() {
 
     requestControllerRef.current?.abort();
     requestControllerRef.current = controller;
-
 
     void fetchIncidents(asOfUtc, 0, controller.signal)
       .then((firstPage) => {
