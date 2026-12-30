@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "node --import ./tests/setup.mjs --test \"tests/**/*.test.mts\""
   },
   "dependencies": {
     "leaflet": "1.9.4",
-    "next": "16.4.4",
+    "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-leaflet": "5.0.0",
@@ -25,7 +27,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.4",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
