@@ -52,18 +52,19 @@
   --focus-ring: var(--color-teal);
   --focus-ring-on-dark: #9bdcc9;
 
-  /* Type */
+  /* Type. The sizes follow the approved design, with 11px as the smallest. */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  --text-xs: 0.71875rem; /* 11.5px: the smallest text allowed */
-  --text-sm: 0.78125rem; /* 12.5px */
-  --text-md: 0.84375rem; /* 13.5px */
-  --text-base: 0.875rem; /* 14px */
-  --text-lg: 0.9375rem; /* 15px: card titles */
-  --text-xl: 1.1875rem; /* 19px: section titles */
-  --text-2xl: 1.75rem; /* 28px: page titles */
-  --text-display: clamp(2rem, 3.2vw, 2.875rem); /* 32–46px: hero title */
-  --weight-semibold: 600;
-  --weight-bold: 700;
+  --text-xs: 0.6875rem; /* 11px: card text and labels */
+  --text-sm: 0.75rem; /* 12px: buttons */
+  --text-md: 0.8125rem; /* 13px: navigation and introductions */
+  --text-base: 0.875rem; /* 14px: normal text and card titles */
+  --text-lg: 1.0625rem; /* 17px: panel titles */
+  --text-xl: 1.125rem; /* 18px: section titles */
+  --text-2xl: 1.9375rem; /* 31px: page titles */
+  --text-display: clamp(2rem, 3.35vw, 2.875rem); /* 32–46px: hero title */
+  --weight-medium: 550;
+  --weight-semibold: 650;
+  --weight-bold: 750;
   --weight-heavy: 800;
 
   /* Space */
@@ -73,6 +74,14 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+
+  /* Space around the parts of a page. Laptops use smaller values, see below. */
+  --page-top: 24px;
+  --page-title-gap: 18px;
+  --section-gap: 17px;
+  --hero-padding: 25px 31px 23px;
+  --hero-gap: 12px;
+  --card-padding: 12px 13px;
 
   /* Shape */
   --radius-sm: 6px;
@@ -86,18 +95,54 @@
 
   /* Icons. The normal size, 17px, is set in PlatformIcon.tsx. */
   --icon-sm: 14px;
-  --icon-tile: 28px;
+  --icon-tile: 26px;
 
   /* Layout and motion */
   --page-max-width: 1420px;
   --page-gutter: clamp(20px, 3.3vw, 48px);
   --header-height: 68px;
+  --control-height: 40px;
   --transition-fast: 150ms ease;
+}
+
+/* Laptop screens are wide but not tall, so titles and spaces are smaller there. */
+@media (min-width: 1001px) and (max-height: 900px) {
+  :root {
+    --text-2xl: 1.75rem; /* 28px */
+    --text-display: clamp(2.0625rem, 3.05vw, 2.6875rem); /* 33–43px */
+    --page-top: 17px;
+    --page-title-gap: 13px;
+    --section-gap: 14px;
+    --hero-padding: 22px 30px 20px;
+    --hero-gap: 10px;
+    --card-padding: 11px 12px;
+  }
+}
+
+/* Tablets and phones: larger small text, and less space around it. */
+@media (max-width: 1000px) {
+  :root {
+    --text-xs: 0.75rem; /* 12px */
+    --text-sm: 0.8125rem; /* 13px */
+    --text-md: 0.875rem; /* 14px */
+    --text-2xl: 1.75rem; /* 28px */
+    --page-top: 17px;
+    --page-title-gap: 13px;
+    --hero-padding: 20px 30px 12px;
+  }
 }
 
 @media (max-width: 600px) {
   :root {
     --header-height: 98px; /* the links move to a second row */
     --page-gutter: 14px;
+    --hero-padding: 20px 18px 12px;
+  }
+}
+
+/* A finger needs a larger target than a mouse. */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 44px;
   }
 }
