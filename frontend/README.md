@@ -9,10 +9,17 @@ You need Node.js 22.18 or newer (tested with 24.20).
 ```powershell
 cd frontend
 npm.cmd ci
+Copy-Item .env.example .env.local
 npm.cmd run dev -- --port 3001
 ```
 
-Open <http://localhost:3001>. On macOS or Linux, type `npm` instead of `npm.cmd`.
+Open <http://localhost:3001>. On macOS or Linux, type `npm` instead of `npm.cmd` and `cp` instead of `Copy-Item`.
+
+The `Copy-Item` line is needed only once. It creates your own settings file, which Git ignores:
+
+| Setting | Meaning |
+| --- | --- |
+| `PLEXA_API_URL` | The address of the PLEXA backend. After a change, restart `npm.cmd run dev` or build again |
 
 The Overview works on its own. The Hurricane Ida replay also needs the backend, see [Backend](#backend).
 
@@ -21,12 +28,9 @@ The Overview works on its own. The Hurricane Ida replay also needs the backend, 
 | `npm.cmd run dev` | Starts the app for development |
 | `npm.cmd run build`, then `npm.cmd run start` | Builds and runs the production version |
 | `npm.cmd test` | Runs the automated tests in `tests/` |
-| `npm.cmd run lint` | Checks the code style |
+| `npm.cmd run lint` | Looks for likely mistakes in the code |
 | `npm.cmd run typecheck` | Checks the types and every internal link |
-
-With Next.js 16.4.4, the first `build` stops with a security notice. Running it again completes the build. `npm audit` names 16.5.3 as the fixed version.
-
-There are no environment variables yet.
+| `npm.cmd run format` | Formats the code with Prettier. `format:check` only reports |
 
 ## Pages
 
@@ -93,21 +97,35 @@ It illustrates the planned architecture. It uses no live or modelled data.
 
 The Ida replay uses the service in `backend/src/plexa/cascading/`. Its README explains how to start it. The Ida data files are private and not in Git.
 
-The browser calls `/api/ida/...`, and `next.config.ts` forwards each request to `http://127.0.0.1:8000`.
+Its first answer after a start takes about 10 seconds, so open the replay once before a demonstration.
+
+### How a page gets its data
+
+1. The page calls a function such as `fetchIdaIncidents()`. It knows which address and values the backend expects.
+2. That function calls `requestJson()` in `src/services/api-client.ts`, which every request goes through. It sends the request, stops waiting after 25 seconds, and checks the answer against a schema.
+3. The browser only talks to this website, at `/api/v1/...`. `next.config.ts` passes the request on to the backend address in `.env.local`.
+4. If something fails, `api-client.ts` turns it into a message, and the page shows it.
 
 | Used for | Backend request | File |
 | --- | --- | --- |
-| Incident reports | `GET /api/v1/incidents` | `src/features/route-intelligence/IdaDashboard.tsx` |
+| Incident reports | `GET /api/v1/incidents` | `src/services/incidents/api.ts` |
 | Road points near a pin | `GET /api/v1/endpoint-candidates` | `src/services/routes/api.ts` |
 | Route comparison | `POST /api/v1/routes` | `src/services/routes/api.ts` |
 
-Every answer is checked against a schema before it is shown.
+| Message on the page | What happened |
+| --- | --- |
+| The PLEXA backend is not running, or it is still starting. | Next.js could not reach the backend |
+| The PLEXA backend took too long to answer. | No answer within 25 seconds |
+| The PLEXA backend is running, but its data is not available. | The backend answered with error 503 |
+| The PLEXA backend did not accept the request. | The backend answered with another 4xx error |
+| The PLEXA backend ran into a problem. | The backend answered with error 500 |
+| The PLEXA backend sent an answer this page cannot read. | The answer does not match the schema |
+| The connection to this website was lost. | The browser could not reach the website itself |
 
 ## Known limitations
 
 - Route Intelligence has no citywide workspace yet.
 - Research & Evaluation is not connected. The backend has no address for evaluation results.
-- The backend address is written in `next.config.ts` instead of an environment variable.
 - The 2024 scenario is not available in the frontend.
 - The map needs an internet connection for its OpenStreetMap background.
 - Incident reports are unverified. A report or rule match does not prove a hazard or a closed road.

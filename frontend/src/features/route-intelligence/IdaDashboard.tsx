@@ -1,17 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import ErrorMessage from "@/components/common/ErrorMessage";
 import IncidentDetails from "./components/IncidentDetails";
 import IncidentList from "./components/IncidentList";
 import CityMapLoader from "@/components/maps/CityMapLoader";
 import RouteComparison from "./components/RouteComparison";
+import { describeFailure } from "@/services/api-client";
+import { fetchIdaIncident, fetchIdaIncidents } from "@/services/incidents/api";
 import { fetchEndpointCandidates, fetchIdaRoute } from "@/services/routes/api";
 import type { MapPoint, MapSelectionRole } from "@/components/maps/types";
-import type { EndpointCandidate, RouteResponse } from "@/services/routes/schema";
-import {
-  apiIncidentPageSchema,
-  type ApiIncidentPage,
-} from "@/services/incidents/api-schema";
+import type {
+  EndpointCandidate,
+  RouteResponse,
+} from "@/services/routes/schema";
+import type { ApiIncidentPage } from "@/services/incidents/api-schema";
 
 const REPLAY_START_MS = Date.parse("2021-09-01T04:00:00Z");
 const FRAME_COUNT = 48;
@@ -41,32 +44,6 @@ function roadKey(candidate: EndpointCandidate) {
   return `${candidate.node_id}:${candidate.node_level}`;
 }
 
-async function fetchIncidents(
-  asOfUtc: string,
-  offset: number,
-  signal?: AbortSignal,
-  incidentId?: string,
-) {
-  const params = new URLSearchParams({
-    scenario: "ida",
-    as_of_utc: asOfUtc,
-    limit: incidentId ? "1" : "20",
-    offset: String(offset),
-  });
-
-  if (incidentId) {
-    params.set("incident_id", incidentId);
-  }
-
-  const response = await fetch(`/api/ida/incidents?${params}`, { signal });
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  return apiIncidentPageSchema.parse(await response.json());
-}
-
 export default function IdaDashboard() {
   const [frameIndex, setFrameIndex] = useState(DEFAULT_FRAME_INDEX);
   const [playing, setPlaying] = useState(false);
@@ -74,8 +51,9 @@ export default function IdaDashboard() {
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(
     null,
   );
-  const [fetchedIncident, setFetchedIncident] =
-    useState<ApiIncidentPage["incidents"][number] | null>(null);
+  const [fetchedIncident, setFetchedIncident] = useState<
+    ApiIncidentPage["incidents"][number] | null
+  >(null);
   const [incidentLookupLoading, setIncidentLookupLoading] = useState(false);
   const [incidentLookupError, setIncidentLookupError] = useState<string | null>(
     null,
@@ -83,6 +61,8 @@ export default function IdaDashboard() {
 
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // "Try again" raises this number, which makes the loading effect run once more.
+  const [attempt, setAttempt] = useState(0);
   const [selectionRole, setSelectionRole] = useState<MapSelectionRole | null>(
     null,
   );
@@ -93,10 +73,14 @@ export default function IdaDashboard() {
     EndpointCandidate[]
   >([]);
   const [origin, setOrigin] = useState<EndpointCandidate | null>(null);
-  const [destination, setDestination] = useState<EndpointCandidate | null>(null);
+  const [destination, setDestination] = useState<EndpointCandidate | null>(
+    null,
+  );
   const [candidateLoading, setCandidateLoading] = useState(false);
   const [candidateError, setCandidateError] = useState<string | null>(null);
-  const [routeResponse, setRouteResponse] = useState<RouteResponse | null>(null);
+  const [routeResponse, setRouteResponse] = useState<RouteResponse | null>(
+    null,
+  );
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
   const requestControllerRef = useRef<AbortController | null>(null);
@@ -115,8 +99,13 @@ export default function IdaDashboard() {
   const sameRoadPoint =
     !!origin && !!destination && roadKey(origin) === roadKey(destination);
   const canCompare =
-    !!activePage && !!origin && !!destination && !sameRoadPoint &&
-    !selectionRole && !candidateLoading && !routeLoading;
+    !!activePage &&
+    !!origin &&
+    !!destination &&
+    !sameRoadPoint &&
+    !selectionRole &&
+    !candidateLoading &&
+    !routeLoading;
 
   const selectedIncident =
     activePage?.incidents.find(
@@ -156,18 +145,13 @@ export default function IdaDashboard() {
     setIncidentLookupLoading(true);
 
     try {
-      const result = await fetchIncidents(
+      const incident = await fetchIdaIncident(
         asOfUtc,
-        0,
-        controller.signal,
         incidentId,
+        controller.signal,
       );
 
       if (controller.signal.aborted) return;
-
-      const incident = result.incidents.find(
-        (item) => item.incident_id === incidentId,
-      );
 
       if (incident) {
         setFetchedIncident(incident);
@@ -179,9 +163,7 @@ export default function IdaDashboard() {
     } catch (requestError) {
       if (!controller.signal.aborted) {
         setIncidentLookupError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Could not load the selected report.",
+          describeFailure("Could not load the selected report.", requestError),
         );
       }
     } finally {
@@ -234,7 +216,8 @@ export default function IdaDashboard() {
       if (controller.signal.aborted) return;
 
       const nearbyCandidates = result.candidates.filter(
-        (candidate) => candidate.distance_from_pin_m <= MAX_ROUTE_SNAP_DISTANCE_M,
+        (candidate) =>
+          candidate.distance_from_pin_m <= MAX_ROUTE_SNAP_DISTANCE_M,
       );
       const [closest] = nearbyCandidates;
 
@@ -247,7 +230,9 @@ export default function IdaDashboard() {
 
       const other = role === "origin" ? destination : origin;
       if (other && roadKey(other) === roadKey(closest)) {
-        setCandidateError("That’s the same road point. Pick a spot farther away.");
+        setCandidateError(
+          "That’s the same road point. Pick a spot farther away.",
+        );
         return;
       }
 
@@ -259,15 +244,12 @@ export default function IdaDashboard() {
         setDestination(closest);
         setDestinationCandidates(nearbyCandidates);
       }
-      nextRouteControlRef.current = role === "origin" && !destination
-        ? "destination"
-        : "compare";
+      nextRouteControlRef.current =
+        role === "origin" && !destination ? "destination" : "compare";
     } catch (requestError) {
       if (!controller.signal.aborted) {
         setCandidateError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Could not find nearby road nodes.",
+          describeFailure("Could not find nearby road points.", requestError),
         );
       }
     } finally {
@@ -312,9 +294,7 @@ export default function IdaDashboard() {
     } catch (requestError) {
       if (!controller.signal.aborted) {
         setRouteError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Route comparison failed.",
+          describeFailure("Could not compare the routes.", requestError),
         );
       }
     } finally {
@@ -343,7 +323,8 @@ export default function IdaDashboard() {
     const next = nextRouteControlRef.current;
     if (candidateLoading || !next) return;
     nextRouteControlRef.current = null;
-    const button = next === "destination" ? chooseDestinationRef : compareRoutesRef;
+    const button =
+      next === "destination" ? chooseDestinationRef : compareRoutesRef;
     button.current?.focus();
   }, [candidateLoading]);
 
@@ -354,10 +335,7 @@ export default function IdaDashboard() {
   }, [routeResponse]);
 
   function changeFrame(nextIndex: number) {
-    const boundedIndex = Math.max(
-      0,
-      Math.min(LAST_FRAME_INDEX, nextIndex),
-    );
+    const boundedIndex = Math.max(0, Math.min(LAST_FRAME_INDEX, nextIndex));
 
     if (boundedIndex === frameIndex) return;
 
@@ -372,33 +350,44 @@ export default function IdaDashboard() {
     setFrameIndex(boundedIndex);
   }
 
+  function retryHour() {
+    setError(null);
+    setAttempt((current) => current + 1);
+  }
+
   useEffect(() => {
     const controller = new AbortController();
 
     requestControllerRef.current?.abort();
     requestControllerRef.current = controller;
 
-    void fetchIncidents(asOfUtc, 0, controller.signal)
+    void fetchIdaIncidents(asOfUtc, 0, controller.signal)
       .then((firstPage) => {
         if (!controller.signal.aborted) {
           setPage(firstPage);
         }
       })
-      .catch(() => {
+      .catch((requestError) => {
         if (!controller.signal.aborted) {
           setPlaying(false);
-          setError("Could not load Ida incident reports. Refresh to try again.");
+          setError(
+            describeFailure(
+              "Could not load the incident reports.",
+              requestError,
+            ),
+          );
         }
       });
 
     return () => {
       controller.abort();
+      setError(null); // An old message must not wait for the user's return.
 
       if (requestControllerRef.current === controller) {
         requestControllerRef.current = null;
       }
     };
-  }, [asOfUtc]);
+  }, [asOfUtc, attempt]);
 
   useEffect(() => {
     if (!playing || !activePage || frameIndex >= LAST_FRAME_INDEX) return;
@@ -440,7 +429,7 @@ export default function IdaDashboard() {
     setError(null);
 
     try {
-      const nextPage = await fetchIncidents(
+      const nextPage = await fetchIdaIncidents(
         asOfUtc,
         nextOffset,
         controller.signal,
@@ -461,9 +450,9 @@ export default function IdaDashboard() {
           incidents: [...currentPage.incidents, ...nextPage.incidents],
         };
       });
-    } catch {
+    } catch (requestError) {
       if (!controller.signal.aborted) {
-        setError("Could not load more reports. Try again.");
+        setError(describeFailure("Could not load more reports.", requestError));
       }
     } finally {
       setLoadingMore(false);
@@ -471,20 +460,38 @@ export default function IdaDashboard() {
   }
 
   const endpointSteps = [
-    { role: "origin", label: "Start", selected: origin, candidates: originCandidates, other: destination },
-    { role: "destination", label: "Destination", selected: destination, candidates: destinationCandidates, other: origin },
+    {
+      role: "origin",
+      label: "Start",
+      selected: origin,
+      candidates: originCandidates,
+      other: destination,
+    },
+    {
+      role: "destination",
+      label: "Destination",
+      selected: destination,
+      candidates: destinationCandidates,
+      other: origin,
+    },
   ] as const;
 
   return (
     <div className="ida-dashboard">
       <h1>Hurricane Ida replay</h1>
 
-      <section className="timeline-panel ida-replay-panel" aria-labelledby="ida-timeline-heading">
+      <section
+        className="timeline-panel ida-replay-panel"
+        aria-labelledby="ida-timeline-heading"
+      >
         <div className="ida-replay-time">
           <h2 id="ida-timeline-heading">Replay timeline</h2>
           <p>
-            <strong className="ida-replay-hour">Hour {frameIndex + 1} of {FRAME_COUNT}</strong>
-            {" · "}{formatReplayTime(asOfUtc)}
+            <strong className="ida-replay-hour">
+              Hour {frameIndex + 1} of {FRAME_COUNT}
+            </strong>
+            {" · "}
+            {formatReplayTime(asOfUtc)}
           </p>
         </div>
 
@@ -513,7 +520,9 @@ export default function IdaDashboard() {
           </button>
         </div>
 
-        <label className="sr-only" htmlFor="ida-replay-hour">Replay hour</label>
+        <label className="sr-only" htmlFor="ida-replay-hour">
+          Replay hour
+        </label>
         <input
           id="ida-replay-hour"
           type="range"
@@ -522,19 +531,33 @@ export default function IdaDashboard() {
           step={1}
           value={frameIndex}
           onChange={(event) => changeFrame(Number(event.currentTarget.value))}
-          aria-valuetext={"Hour " + (frameIndex + 1) + " of " + FRAME_COUNT + ": " + formatReplayTime(asOfUtc)}
+          aria-valuetext={
+            "Hour " +
+            (frameIndex + 1) +
+            " of " +
+            FRAME_COUNT +
+            ": " +
+            formatReplayTime(asOfUtc)
+          }
         />
       </section>
 
       <div className="ida-route-workspace">
-        <section className="ida-route-planner" aria-labelledby="ida-route-planner-heading">
+        <section
+          className="ida-route-planner"
+          aria-labelledby="ida-route-planner-heading"
+        >
           <h2 id="ida-route-planner-heading">Plan a route</h2>
-          <p>Pick two spots on the map. Each pin snaps to the nearest road point.</p>
+          <p>
+            Pick two spots on the map. Each pin snaps to the nearest road point.
+          </p>
           <ol className="ida-route-steps" aria-label="Route planning steps">
             {endpointSteps.map(({ role, label, selected }, index) => (
               <li key={role}>
                 <button
-                  ref={role === "destination" ? chooseDestinationRef : undefined}
+                  ref={
+                    role === "destination" ? chooseDestinationRef : undefined
+                  }
                   type="button"
                   aria-pressed={selectionRole === role}
                   aria-controls="ida-map"
@@ -542,10 +565,16 @@ export default function IdaDashboard() {
                     !selectionRole &&
                     (role === "origin" ? !origin : !!origin && !destination)
                   }
-                  disabled={!activePage || candidateLoading || (role === "destination" && !origin)}
+                  disabled={
+                    !activePage ||
+                    candidateLoading ||
+                    (role === "destination" && !origin)
+                  }
                   onClick={() => beginMapSelection(role)}
                 >
-                  <span className="ida-step-number" aria-hidden="true">{index + 1}</span>
+                  <span className="ida-step-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
                   Choose {label.toLowerCase()}
                 </button>
                 {selected && selectionRole !== role && (
@@ -560,50 +589,60 @@ export default function IdaDashboard() {
                 disabled={!canCompare}
                 onClick={compareRoutes}
               >
-                <span className="ida-step-number" aria-hidden="true">3</span>
+                <span className="ida-step-number" aria-hidden="true">
+                  3
+                </span>
                 {routeLoading ? "Comparing routes…" : "Compare routes"}
               </button>
             </li>
           </ol>
-          {routeLoading && <p role="status">Comparing routes for this replay hour…</p>}
+          {routeLoading && (
+            <p role="status">Comparing routes for this replay hour…</p>
+          )}
           {routeError && <p role="alert">{routeError}</p>}
 
           {endpointSteps.some(({ candidates }) => candidates.length > 1) && (
             <details className="ida-road-options">
               <summary>Adjust nearby road points</summary>
-              {endpointSteps.map(({ role, label, selected, candidates, other }) => (
-                candidates.length > 1 && selected && (
-                  <label key={role}>
-                    {label} road point
-                    <select
-                      value={roadKey(selected)}
-                      disabled={candidateLoading || !!selectionRole}
-                      onChange={(event) => {
-                        const candidate = candidates.find(
-                          (item) => roadKey(item) === event.currentTarget.value,
-                        );
-                        if (!candidate) return;
+              {endpointSteps.map(
+                ({ role, label, selected, candidates, other }) =>
+                  candidates.length > 1 &&
+                  selected && (
+                    <label key={role}>
+                      {label} road point
+                      <select
+                        value={roadKey(selected)}
+                        disabled={candidateLoading || !!selectionRole}
+                        onChange={(event) => {
+                          const candidate = candidates.find(
+                            (item) =>
+                              roadKey(item) === event.currentTarget.value,
+                          );
+                          if (!candidate) return;
 
-                        if (role === "origin") setOrigin(candidate);
-                        else setDestination(candidate);
+                          if (role === "origin") setOrigin(candidate);
+                          else setDestination(candidate);
 
-                        clearRouteResult();
-                      }}
-                    >
-                      {candidates.map((candidate, index) => (
-                        <option
-                          key={roadKey(candidate)}
-                          value={roadKey(candidate)}
-                          disabled={!!other && roadKey(other) === roadKey(candidate)}
-                        >
-                          {index === 0 ? "Closest" : "Option " + (index + 1)} ·{" "}
-                          {candidate.distance_from_pin_m.toFixed(1)} m from pin
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )
-              ))}
+                          clearRouteResult();
+                        }}
+                      >
+                        {candidates.map((candidate, index) => (
+                          <option
+                            key={roadKey(candidate)}
+                            value={roadKey(candidate)}
+                            disabled={
+                              !!other && roadKey(other) === roadKey(candidate)
+                            }
+                          >
+                            {index === 0 ? "Closest" : "Option " + (index + 1)}{" "}
+                            · {candidate.distance_from_pin_m.toFixed(1)} m from
+                            pin
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ),
+              )}
             </details>
           )}
         </section>
@@ -611,7 +650,9 @@ export default function IdaDashboard() {
         <div className="ida-map-column">
           <section
             id="ida-map"
-            className={selectionRole ? "map-panel ida-map-picking" : "map-panel"}
+            className={
+              selectionRole ? "map-panel ida-map-picking" : "map-panel"
+            }
             aria-labelledby="ida-map-heading"
           >
             <div className="ida-map-heading">
@@ -626,8 +667,12 @@ export default function IdaDashboard() {
                 </p>
               )}
               {candidateError && <p role="alert">{candidateError}</p>}
-              {error && !activePage && <p role="alert">{error}</p>}
-              {!error && !activePage && <p role="status">Loading reports for this hour…</p>}
+              {error && !activePage && (
+                <ErrorMessage onRetry={retryHour}>{error}</ErrorMessage>
+              )}
+              {!error && !activePage && (
+                <p role="status">Loading reports for this hour…</p>
+              )}
             </div>
             <CityMapLoader
               incidents={activePage?.incidents ?? []}
@@ -653,7 +698,10 @@ export default function IdaDashboard() {
 
       {activePage && (
         <div className="ida-report-workspace">
-          <section className="ida-incidents-panel" aria-labelledby="ida-incidents-heading">
+          <section
+            className="ida-incidents-panel"
+            aria-labelledby="ida-incidents-heading"
+          >
             <h2 id="ida-incidents-heading">Incident reports</h2>
             <p role="status">
               Showing {activePage.incidents.length} of{" "}
@@ -675,8 +723,13 @@ export default function IdaDashboard() {
             )}
           </section>
 
-          <section className="ida-details-panel" aria-labelledby="ida-report-details">
-            <h2 ref={reportHeadingRef} id="ida-report-details" tabIndex={-1}>Report details</h2>
+          <section
+            className="ida-details-panel"
+            aria-labelledby="ida-report-details"
+          >
+            <h2 ref={reportHeadingRef} id="ida-report-details" tabIndex={-1}>
+              Report details
+            </h2>
             {incidentLookupLoading ? (
               <p role="status">Loading the linked report…</p>
             ) : incidentLookupError ? (

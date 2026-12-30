@@ -1,13 +1,23 @@
-// Node does not know the "@/..." import shortcut from tsconfig.json. This teaches it.
+// Node does not understand two import habits of this project: the "@/..."
+// shortcut from tsconfig.json, and leaving out the .ts ending. This teaches it both.
 import { registerHooks } from "node:module";
 
-const sourceFolder = new URL("../src/", import.meta.url);
+const sourceFolder = new URL("../src/", import.meta.url).href;
+
+function findSourceFile(specifier, importedFrom) {
+  if (specifier.startsWith("@/")) {
+    return `${sourceFolder}${specifier.slice(2)}.ts`;
+  }
+  if (specifier.startsWith(".") && importedFrom?.startsWith(sourceFolder)) {
+    return `${specifier}.ts`;
+  }
+  return null;
+}
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (!specifier.startsWith("@/")) return nextResolve(specifier, context);
-
-    const file = new URL(`${specifier.slice(2)}.ts`, sourceFolder);
-    return nextResolve(file.href, context);
+    const file = findSourceFile(specifier, context.parentURL);
+    if (!file) return nextResolve(specifier, context);
+    return { ...nextResolve(file, context), format: "module-typescript" };
   },
 });

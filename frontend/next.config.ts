@@ -1,5 +1,15 @@
 import type { NextConfig } from "next";
 
+// The address comes from .env.local, never from the code. It is read when the
+// server starts or the site is built, and the browser never sees it.
+const backendUrl = process.env.PLEXA_API_URL;
+
+if (!backendUrl) {
+  throw new Error(
+    "PLEXA_API_URL is not set. Copy .env.example to .env.local and try again.",
+  );
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -26,17 +36,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // The browser asks this website for /api/v1/..., and Next.js passes the
+      // request on to the same path at the backend.
       {
-        source: "/api/ida/incidents",
-        destination: "http://127.0.0.1:8000/api/v1/incidents",
-      },
-      {
-        source: "/api/ida/endpoint-candidates",
-        destination: "http://127.0.0.1:8000/api/v1/endpoint-candidates",
-      },
-      {
-        source: "/api/ida/routes",
-        destination: "http://127.0.0.1:8000/api/v1/routes",
+        source: "/api/v1/:path*",
+        destination: new URL("/api/v1/:path*", backendUrl).href,
       },
     ];
   },
