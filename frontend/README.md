@@ -31,6 +31,9 @@ The Overview works on its own. The Hurricane Ida replay also needs the backend, 
 | `npm.cmd run lint` | Looks for likely mistakes in the code |
 | `npm.cmd run typecheck` | Checks the types and every internal link |
 | `npm.cmd run format` | Formats the code with Prettier. `format:check` only reports |
+| `npm.cmd audit` | Lists known security problems in the packages |
+
+GitHub runs the same checks on every pull request that changes the frontend. The steps are in `.github/workflows/frontend.yml`, and the result appears at the bottom of the pull request.
 
 ## Pages
 
@@ -86,12 +89,13 @@ It illustrates the planned architecture. It uses no live or modelled data.
 ### Rules that keep it tidy
 
 - Colours, text sizes and spacing come from `src/styles/tokens.css`. Changing a value there changes every page.
+- The same file sets the smaller titles and spaces for laptop screens, and the larger text for tablets and phones.
 - Page addresses come from `src/config/navigation.ts`. The type check fails if an address has no page.
 - A component keeps its styles beside it, in a `.module.css` file with the same name.
 - A piece that only one page uses stays in that page's folder under `features/`.
 - Do not create a folder named `src/pages`. Next.js reserves that name.
 
-`src/styles/dashboard.css` is the exception. It holds the older styles of the Ida replay until the Route Intelligence design is final.
+`src/styles/dashboard.css` is the exception. It holds the older styles of the Ida replay until the new map workspace replaces them.
 
 ## Backend
 
