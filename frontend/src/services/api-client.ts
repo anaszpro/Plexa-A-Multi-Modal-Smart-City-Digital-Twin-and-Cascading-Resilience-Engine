@@ -53,12 +53,20 @@ interface RequestOptions {
   /** Lets the page cancel the request, for example when the user changes the hour. */
   signal?: AbortSignal;
   timeLimitMs?: number;
+  /** Error codes that still come with a useful answer, for example 503 from the health check. */
+  alsoAccept?: number[];
 }
 
 export async function requestJson<Schema extends z.ZodType>(
   path: string,
   schema: Schema,
-  { query, body, signal, timeLimitMs = TIME_LIMIT_MS }: RequestOptions = {},
+  {
+    query,
+    body,
+    signal,
+    timeLimitMs = TIME_LIMIT_MS,
+    alsoAccept = [],
+  }: RequestOptions = {},
 ): Promise<z.infer<Schema>> {
   const timeLimit = AbortSignal.timeout(timeLimitMs);
   let response: Response;
@@ -83,7 +91,7 @@ export async function requestJson<Schema extends z.ZodType>(
   }
 
   const answer = parseJson(text);
-  if (!response.ok) {
+  if (!response.ok && !alsoAccept.includes(response.status)) {
     throw new ApiError(findFailure(response.status, answer), answer);
   }
 
