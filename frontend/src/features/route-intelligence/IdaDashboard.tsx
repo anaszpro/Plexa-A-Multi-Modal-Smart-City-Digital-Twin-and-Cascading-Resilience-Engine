@@ -6,6 +6,7 @@ import IncidentDetails from "./components/IncidentDetails";
 import IncidentList from "./components/IncidentList";
 import CityMapLoader from "@/components/maps/CityMapLoader";
 import RouteComparison from "./components/RouteComparison";
+import { useBackendReadiness } from "@/hooks/useBackendReadiness";
 import { describeFailure } from "@/services/api-client";
 import { fetchIdaIncident, fetchIdaIncidents } from "@/services/incidents/api";
 import { fetchEndpointCandidates, fetchIdaRoute } from "@/services/routes/api";
@@ -45,6 +46,8 @@ function roadKey(candidate: EndpointCandidate) {
 }
 
 export default function IdaDashboard() {
+  const { readiness, retry: retryBackend } = useBackendReadiness("ida");
+  const backendReady = readiness.state === "ready";
   const [frameIndex, setFrameIndex] = useState(DEFAULT_FRAME_INDEX);
   const [playing, setPlaying] = useState(false);
   const [page, setPage] = useState<ApiIncidentPage | null>(null);
@@ -356,6 +359,7 @@ export default function IdaDashboard() {
   }
 
   useEffect(() => {
+    if (!backendReady) return;
     const controller = new AbortController();
 
     requestControllerRef.current?.abort();
@@ -387,7 +391,7 @@ export default function IdaDashboard() {
         requestControllerRef.current = null;
       }
     };
-  }, [asOfUtc, attempt]);
+  }, [asOfUtc, attempt, backendReady]);
 
   useEffect(() => {
     if (!playing || !activePage || frameIndex >= LAST_FRAME_INDEX) return;
@@ -667,10 +671,18 @@ export default function IdaDashboard() {
                 </p>
               )}
               {candidateError && <p role="alert">{candidateError}</p>}
+              {readiness.state === "connecting" && (
+                <p role="status">{readiness.message}</p>
+              )}
+              {readiness.state === "not-ready" && (
+                <ErrorMessage onRetry={retryBackend}>
+                  {readiness.message}
+                </ErrorMessage>
+              )}
               {error && !activePage && (
                 <ErrorMessage onRetry={retryHour}>{error}</ErrorMessage>
               )}
-              {!error && !activePage && (
+              {backendReady && !error && !activePage && (
                 <p role="status">Loading reports for this hour…</p>
               )}
             </div>
