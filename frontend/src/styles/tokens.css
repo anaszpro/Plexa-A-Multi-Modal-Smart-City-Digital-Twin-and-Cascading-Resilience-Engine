@@ -1,0 +1,103 @@
+/*
+ * PLEXA design tokens.
+ * Every colour, text size, space, corner and shadow is named here once.
+ * Components use the names, so changing a value here changes every page.
+ *
+ * CSS variables do not work inside @media rules, so every file repeats the same
+ * two breakpoints: 1000px (tablet) and 600px (phone).
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand: forest is the primary colour, teal the secondary */
+  --color-forest-dark: #102f2e;
+  --color-forest: #153c39;
+  --color-forest-light: #22534b;
+  --color-teal: #178577;
+  --color-teal-dark: #127466; /* links: readable on every light surface */
+  --color-mint: #e1f2e5;
+
+  /* Surfaces and lines */
+  --color-page: #f7f8f5;
+  --color-surface: #ffffff;
+  --color-surface-tint: #eff6ee;
+  --color-border: #d9e4d9;
+  --color-border-strong: #b9d4c0;
+  --color-border-control: #7f958a; /* inputs and outlined buttons */
+
+  /* Text */
+  --color-text: #20302e;
+  --color-text-muted: #536b61;
+  --color-on-dark: #ffffff;
+  --color-on-dark-soft: #d3e5dd;
+  --color-on-dark-muted: #b0cfbf;
+
+  /* Status */
+  --color-success: var(--color-teal);
+  --color-success-surface: #eaf4ed;
+  --color-warning: #d97736;
+  --color-warning-text: #8c542c;
+  --color-warning-surface: #fdf0e1;
+  --color-error: #9f241d;
+  --color-error-surface: #fbeceb;
+
+  /* Map data: the map lines, markers and legend all read these */
+  --color-map-flood: #2459b8;
+  --color-map-blockage: #b45309;
+  --color-map-other: #64748b;
+  --color-route-shortest: #475569;
+  --color-route-recommended: var(--color-teal-dark);
+
+  /* Keyboard focus. Dark areas override this with --focus-ring-on-dark. */
+  --focus-ring: var(--color-teal);
+  --focus-ring-on-dark: #9bdcc9;
+
+  /* Type */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --text-xs: 0.71875rem; /* 11.5px: the smallest text allowed */
+  --text-sm: 0.78125rem; /* 12.5px */
+  --text-md: 0.84375rem; /* 13.5px */
+  --text-base: 0.875rem; /* 14px */
+  --text-lg: 0.9375rem; /* 15px: card titles */
+  --text-xl: 1.1875rem; /* 19px: section titles */
+  --text-2xl: 1.75rem; /* 28px: page titles */
+  --text-display: clamp(2rem, 3.2vw, 2.875rem); /* 32–46px: hero title */
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 17px;
+  --radius-pill: 999px;
+  --shadow-card: 0 3px 9px #153c3908;
+  --shadow-hero: 0 4px 16px #173f381d;
+  --shadow-header: 0 2px 12px #123c3923;
+
+  /* Icons. The normal size, 17px, is set in PlatformIcon.tsx. */
+  --icon-sm: 14px;
+  --icon-tile: 28px;
+
+  /* Layout and motion */
+  --page-max-width: 1420px;
+  --page-gutter: clamp(20px, 3.3vw, 48px);
+  --header-height: 68px;
+  --transition-fast: 150ms ease;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --header-height: 98px; /* the links move to a second row */
+    --page-gutter: 14px;
+  }
+}

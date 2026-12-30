@@ -1,0 +1,65 @@
+.flow {
+  --gap: clamp(24px, 2.3vw, 32px);
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  padding: 11px 13px 12px;
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.step h3 {
+  margin: 7px 0 3px;
+  color: var(--color-forest);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Sits in the middle of the gap to the next card. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--gap) / -2);
+  color: #799f91;
+  transform: translate(50%, -50%);
+}
+
+@media (max-width: 1000px) {
+  .flow {
+    --gap: 10px;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
