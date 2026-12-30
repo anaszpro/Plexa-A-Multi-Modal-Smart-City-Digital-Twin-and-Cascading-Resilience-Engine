@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
-import { fetchIdaIncident, fetchIdaIncidents } from "@/services/incidents/api";
-import { fetchEndpointCandidates } from "@/services/routes/api";
+import { fetchIncident, fetchIncidents } from "@/services/incidents/api";
+import { fetchEndpointCandidates, fetchRoute } from "@/services/routes/api";
 
 const HOUR = "2021-09-02T02:00:00Z";
 
@@ -10,7 +10,7 @@ const emptyIncidentPage = {
   scenario_id: "ida",
   as_of_utc: HOUR,
   display_timezone: "America/New_York",
-  pagination: { offset: 0, limit: 20, total: 0, next_offset: null },
+  pagination: { offset: 0, limit: 200, total: 0, next_offset: null },
   incidents: [],
 };
 
@@ -19,11 +19,18 @@ function answerWith(answer: unknown) {
     Response.json(answer),
   );
   return () => {
-    const [address] = fetchMock.mock.calls[0].arguments as unknown as [string];
+    const [address, options] = fetchMock.mock.calls[0].arguments as unknown as [
+      string,
+      RequestInit,
+    ];
     const url = new URL(address, "http://localhost");
     return {
       path: url.pathname,
       query: Object.fromEntries(url.searchParams),
+      ...(options.body && {
+        method: options.method,
+        body: JSON.parse(String(options.body)),
+      }),
     };
   };
 }
@@ -34,17 +41,17 @@ afterEach(() => mock.restoreAll());
 describe("requests to the backend", () => {
   it("asks for one page of incidents at a replay hour", async () => {
     const sentRequest = answerWith(emptyIncidentPage);
-    await fetchIdaIncidents(HOUR, 40);
+    await fetchIncidents("ida", HOUR, 400);
 
     assert.deepEqual(sentRequest(), {
       path: "/api/v1/incidents",
-      query: { scenario: "ida", as_of_utc: HOUR, limit: "20", offset: "40" },
+      query: { scenario: "ida", as_of_utc: HOUR, limit: "200", offset: "400" },
     });
   });
 
   it("asks for a single incident by its ID", async () => {
     const sentRequest = answerWith(emptyIncidentPage);
-    const incident = await fetchIdaIncident(HOUR, "nyc_311:1");
+    const incident = await fetchIncident("ida", HOUR, "nyc_311:1");
 
     assert.equal(incident, null);
     assert.equal(sentRequest().query.incident_id, "nyc_311:1");
@@ -66,6 +73,45 @@ describe("requests to the backend", () => {
         longitude: "-73.95",
         role: "origin",
         limit: "5",
+      },
+    });
+  });
+
+  it("asks for two routes between two nodes, without names or positions", async () => {
+    const startAt = { latitude: 40.644376, longitude: -73.971798 };
+    const origin = { node_id: "0018022", node_level: "M", ...startAt };
+    const destination = { ...origin, node_id: "9033797" };
+    const sentRequest = answerWith({
+      schema_version: "plexa.route.response.v0.1.0",
+      scenario_id: "ida",
+      as_of_utc: HOUR,
+      target_start_utc: HOUR,
+      target_end_utc: "2021-09-02T03:00:00Z",
+      display_timezone: "America/New_York",
+      road_access: "Ordinary roads + mapped U-turns",
+      origin,
+      destination,
+      climate_road_statuses: {},
+      route_found: false,
+      changed_from_shortest: false,
+      routes: { shortest: null, recommended: null },
+    });
+    await fetchRoute({
+      scenarioId: "ida",
+      asOfUtc: HOUR,
+      origin: { ...origin, label: "East 8 Street" } as typeof origin,
+      destination,
+    });
+
+    assert.deepEqual(sentRequest(), {
+      path: "/api/v1/routes",
+      query: {},
+      method: "POST",
+      body: {
+        scenario: "ida",
+        as_of_utc: HOUR,
+        origin: { node_id: "0018022", node_level: "M" },
+        destination: { node_id: "9033797", node_level: "M" },
       },
     });
   });

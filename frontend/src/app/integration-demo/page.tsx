@@ -1,86 +1,23 @@
 import type { Metadata } from "next";
+import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/layout/PageHeader";
 import IncidentWorkspace from "@/features/integration-demo/IncidentWorkspace";
-import {
-  loadSyntheticIncidentFixture,
-  loadSyntheticRouteFixture,
-} from "@/features/integration-demo/load-fixtures";
+import { loadSyntheticExample } from "@/features/integration-demo/load-fixtures";
 
-export const metadata: Metadata = {
-  title: "Synthetic Integration Demo",
-};
+export const metadata: Metadata = { title: "Synthetic integration demo" };
 
-export default function IntegrationDemoPage() {
-  const fixture = loadSyntheticIncidentFixture();
-  const routeFixture = loadSyntheticRouteFixture();
-  const routeResponse = routeFixture.response;
-
-  const sameScenario = fixture.scenario_id === routeResponse.scenario_id;
-
-  const sameClock =
-    Date.parse(fixture.as_of_utc) === Date.parse(routeResponse.as_of_utc);
-
-  if (!sameScenario || !sameClock) {
-    throw new Error(
-      "Incident and route fixtures must share the same scenario and clock.",
-    );
-  }
-
-  if (routeResponse.route_found) {
-    const incidentsById = new Map(
-      fixture.incidents.map((incident) => [incident.incident_id, incident]),
-    );
-
-    const routes = [
-      routeResponse.routes.shortest,
-      routeResponse.routes.recommended,
-    ];
-
-    for (const route of routes) {
-      for (const warning of route.safety_warnings) {
-        const incident = incidentsById.get(warning.incident_id);
-
-        if (!incident) {
-          throw new Error(
-            `Route warning references an unknown incident: ${warning.incident_id}`,
-          );
-        }
-
-        if (
-          warning.rule_id !== null &&
-          warning.rule_id !== incident.classification.rule_id
-        ) {
-          throw new Error(
-            `Route warning rule does not match incident: ${warning.incident_id}`,
-          );
-        }
-      }
-    }
-  }
-
-  const scenarioTime = new Intl.DateTimeFormat("en-US", {
-    timeZone: fixture.display_timezone,
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).format(new Date(fixture.as_of_utc));
+/** A test page that works without the backend. All of its data is made up. */
+export default function Page() {
+  const { fixture, response } = loadSyntheticExample();
 
   return (
-    <div className="dashboard">
-      <div className="dashboard-workspace">
-        <IncidentWorkspace fixture={fixture} routeResponse={routeResponse} />
-
-        <section className="timeline-panel" aria-labelledby="timeline-heading">
-          <div>
-            <h2 id="timeline-heading">Synthetic Ida example</h2>
-            <p>Static integration fixture · America/New_York</p>
-          </div>
-
-          <time dateTime={fixture.as_of_utc}>{scenarioTime}</time>
-        </section>
-      </div>
-    </div>
+    <PageContainer>
+      <PageHeader
+        title="Integration demo"
+        description="Made-up reports and routes for testing the map and the panels. Nothing here comes from the backend."
+        status="Synthetic data"
+      />
+      <IncidentWorkspace fixture={fixture} response={response} />
+    </PageContainer>
   );
 }

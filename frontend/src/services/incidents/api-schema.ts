@@ -55,7 +55,7 @@ export const apiIncidentSchema = z.object({
 
 export const apiIncidentPageSchema = z.object({
   schema_id: z.literal("plexa.incidents.response.v0.1.0"),
-  scenario_id: z.literal("ida"),
+  scenario_id: z.string(),
   as_of_utc: utcTimestamp,
   display_timezone: z.string(),
   pagination: z.object({
@@ -67,4 +67,5 @@ export const apiIncidentPageSchema = z.object({
   incidents: z.array(apiIncidentSchema),
 });
 
+export type ApiIncident = z.infer<typeof apiIncidentSchema>;
 export type ApiIncidentPage = z.infer<typeof apiIncidentPageSchema>;

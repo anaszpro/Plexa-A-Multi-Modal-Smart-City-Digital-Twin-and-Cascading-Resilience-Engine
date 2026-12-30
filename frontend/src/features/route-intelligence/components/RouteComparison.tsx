@@ -1,135 +1,112 @@
-"use client";
+import { getCostReduction } from "@/services/routes/costs";
+import type { Route, RouteResponse } from "@/services/routes/schema";
+import { formatMetres, formatPercent } from "../format";
+import styles from "./RouteComparison.module.css";
 
-import type { Ref } from "react";
-import type { RouteResponse } from "@/services/routes/schema";
+// The parts of the cost, in the order in which they add up.
+const COST_PARTS: { label: string; getMetres: (route: Route) => number }[] = [
+  { label: "Distance", getMetres: (route) => route.distance_m },
+  { label: "+ Traffic", getMetres: (route) => route.penalties_m.traffic },
+  {
+    label: "+ Missing traffic data",
+    getMetres: (route) => route.penalties_m.missing_traffic,
+  },
+  {
+    label: "+ Road warnings",
+    getMetres: (route) => route.penalties_m.road_warning,
+  },
+];
 
 interface RouteComparisonProps {
   response: RouteResponse;
   onSelectIncident: (incidentId: string) => void;
-  headingRef?: Ref<HTMLHeadingElement>;
 }
 
-function formatNumber(value: number) {
-  return value.toLocaleString("en-US", {
-    maximumFractionDigits: 2,
-  });
-}
-
+/** Compares the two routes of the backend. Every number comes from its answer. */
 export default function RouteComparison({
   response,
   onSelectIncident,
-  headingRef,
 }: RouteComparisonProps) {
   if (!response.route_found) {
-    return (
-      <section className="route-comparison" aria-labelledby="routes-heading">
-        <h2
-          id="routes-heading"
-          ref={headingRef}
-          tabIndex={headingRef ? -1 : undefined}
-        >
-          Route comparison
-        </h2>
-        <p role="status">No route found between the selected endpoints.</p>
-      </section>
-    );
+    return <p role="status">There is no route between these two points.</p>;
   }
 
-  const alternatives = [
-    {
-      key: "shortest",
-      label: "Shortest route",
-      route: response.routes.shortest,
-    },
-    {
-      key: "recommended",
-      label: "Recommended route",
-      route: response.routes.recommended,
-    },
-  ];
+  const { shortest, recommended } = response.routes;
+  const routes = [shortest, recommended];
+  // Both routes can use the same street, so the same report can be in both lists.
+  const linkedReports = new Set(
+    routes.flatMap(({ safety_warnings }) =>
+      safety_warnings.map(({ incident_id }) => incident_id),
+    ),
+  );
 
   return (
-    <section className="route-comparison" aria-labelledby="routes-heading">
-      <h2
-        id="routes-heading"
-        ref={headingRef}
-        tabIndex={headingRef ? -1 : undefined}
+    <div className={styles.comparison}>
+      <p
+        className={`${styles.result} ${linkedReports.size > 0 ? styles.warning : ""}`}
       >
-        Route comparison
-      </h2>
-
-      <p>
         {response.changed_from_shortest
-          ? "The engine recommends a different route with a lower routing cost."
-          : "The engine recommends the shortest route."}
+          ? `Another route lowers the modeled cost by ${formatPercent(getCostReduction(response))}.`
+          : "The shortest route also has the lowest modeled cost."}
       </p>
 
-      <div className="route-alternatives">
-        {alternatives.map(({ key, label, route }) => (
-          <article
-            key={key}
-            className={`route-card route-card--${key}`}
-            aria-labelledby={`route-${key}-heading`}
-          >
-            <h3 id={`route-${key}-heading`}>{label}</h3>
+      <table>
+        <caption>Cost in equivalent metres</caption>
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">Shortest</th>
+            <th scope="col">Recommended</th>
+          </tr>
+        </thead>
+        <tbody>
+          {COST_PARTS.map(({ label, getMetres }) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {routes.map((route, index) => (
+                <td key={index}>{formatMetres(getMetres(route))}</td>
+              ))}
+            </tr>
+          ))}
+          <tr className={styles.total}>
+            <th scope="row">Modeled cost</th>
+            {routes.map(({ routing_cost_m }, index) => (
+              <td key={index}>{formatMetres(routing_cost_m)}</td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row">Traffic coverage</th>
+            {routes.map(({ traffic_coverage }, index) => (
+              <td key={index}>{Math.round(traffic_coverage.percent)}%</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
 
-            <dl>
-              <dt>Driving distance</dt>
-              <dd>{formatNumber(route.distance_m)} m</dd>
+      <h3>Reports behind the road warnings</h3>
+      {linkedReports.size > 0 ? (
+        <ul>
+          {[...linkedReports].map((incidentId) => (
+            <li key={incidentId}>
+              <button
+                type="button"
+                onClick={() => onSelectIncident(incidentId)}
+              >
+                View report {incidentId}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>
+          No report is linked to these routes. That does not mean they are safe.
+        </p>
+      )}
 
-              <dt>Routing cost</dt>
-              <dd>{formatNumber(route.routing_cost_m)} equivalent metres</dd>
-
-              <dt>Traffic estimate coverage</dt>
-              <dd>
-                {formatNumber(route.traffic_coverage.percent)}% of route
-                distance
-              </dd>
-            </dl>
-
-            <details className="route-penalties">
-              <summary>Routing penalties</summary>
-
-              <dl>
-                <dt>Estimated traffic</dt>
-                <dd>{formatNumber(route.penalties_m.traffic)} m</dd>
-
-                <dt>Missing traffic estimates</dt>
-                <dd>{formatNumber(route.penalties_m.missing_traffic)} m</dd>
-
-                <dt>Road warnings</dt>
-                <dd>{formatNumber(route.penalties_m.road_warning)} m</dd>
-              </dl>
-            </details>
-
-            {route.safety_warnings.length > 0 ? (
-              <div className="route-warnings">
-                <h4>Linked report warnings</h4>
-
-                <ul>
-                  {route.safety_warnings.map((warning) => (
-                    <li key={warning.incident_id}>
-                      <button
-                        type="button"
-                        onClick={() => onSelectIncident(warning.incident_id)}
-                      >
-                        View report {warning.incident_id}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <p>No linked Safety report warnings.</p>
-            )}
-          </article>
-        ))}
-      </div>
-
-      <p className="field-help">
-        Routing cost combines distance and penalties. It is not travel time. No
-        linked warnings does not establish that a route is safe.
+      <p className={styles.note}>
+        Modeled cost is not travel time. It adds penalties to the distance to
+        compare routes.
       </p>
-    </section>
+    </div>
   );
 }

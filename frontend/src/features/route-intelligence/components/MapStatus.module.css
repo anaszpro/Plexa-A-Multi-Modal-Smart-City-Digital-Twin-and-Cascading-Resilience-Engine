@@ -1,0 +1,62 @@
+.title,
+.story {
+  max-width: 100%;
+  border: 1px solid #d9e4db;
+  background: #ffffffee;
+  font-size: var(--text-xs);
+}
+
+.title {
+  --dot-color: var(--color-teal);
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 10px #153c390d;
+  color: var(--color-forest);
+  font-weight: var(--weight-bold);
+}
+
+.title::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color);
+  content: "";
+}
+
+.warning {
+  --dot-color: var(--color-warning);
+}
+
+.story {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-muted);
+}
+
+.story b {
+  color: var(--color-forest);
+  font-weight: var(--weight-bold);
+}
+
+.story em {
+  color: var(--color-warning-text);
+  font-style: normal;
+  font-weight: var(--weight-semibold);
+}
+
+/* On phones the map needs the space, and the panel below says the same. */
+@media (max-width: 600px) {
+  .story {
+    display: none;
+  }
+}

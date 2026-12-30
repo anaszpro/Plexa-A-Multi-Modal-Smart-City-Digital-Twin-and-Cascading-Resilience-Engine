@@ -1,0 +1,16 @@
+.popup {
+  padding: 11px 13px 13px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.title h2 {
+  color: var(--color-forest);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}

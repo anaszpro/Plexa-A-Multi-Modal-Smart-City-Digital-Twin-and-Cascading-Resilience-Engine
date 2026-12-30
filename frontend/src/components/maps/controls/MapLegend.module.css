@@ -1,0 +1,69 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 11px;
+  padding: 8px 11px;
+  border: 1px solid #d9e4d9;
+  border-radius: 10px;
+  background: #ffffffee;
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.legend i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.legend .highway {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-map-highway);
+}
+
+.legend .water {
+  border: 1px solid #b5cbc7;
+  border-radius: 2px;
+  background: var(--color-map-water);
+}
+
+.legend .flood {
+  background: var(--color-map-flood);
+}
+
+.legend .blockage {
+  background: var(--color-map-blockage);
+}
+
+.legend .other {
+  background: var(--color-map-other);
+}
+
+.legend .recommended,
+.legend .shortest {
+  width: 17px;
+  height: 0;
+  border-top: 3px solid var(--color-route-recommended);
+  border-radius: 0;
+}
+
+.legend .shortest {
+  border-top: 3px dashed var(--color-route-shortest);
+}
+
+.legend .warning {
+  border: 2px solid var(--color-warning);
+  background: var(--color-surface);
+}

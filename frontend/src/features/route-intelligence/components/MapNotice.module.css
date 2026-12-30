@@ -1,0 +1,19 @@
+.notice {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 420px);
+  padding: 9px 9px 9px 14px;
+  font-size: var(--text-md);
+  line-height: 1.35;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.problem {
+  color: var(--color-error);
+}

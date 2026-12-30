@@ -1,207 +1,165 @@
 "use client";
 
-import { useState } from "react";
-import type { IncidentFixture } from "@/types/incident";
-import type { RouteResponse } from "@/services/routes/schema";
-import ResponsePlanner from "./ResponsePlanner";
+import type { Map as LeafletMap } from "leaflet";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import Button from "@/components/common/Button";
+import Card from "@/components/common/Card";
 import CityMapLoader from "@/components/maps/CityMapLoader";
-import RouteComparison from "@/features/route-intelligence/components/RouteComparison";
-import IncidentList from "@/features/route-intelligence/components/IncidentList";
+import MapLegend from "@/components/maps/controls/MapLegend";
+import { useMapView } from "@/components/maps/useMapView";
 import IncidentDetails from "@/features/route-intelligence/components/IncidentDetails";
+import IncidentList from "@/features/route-intelligence/components/IncidentList";
+import RouteComparison from "@/features/route-intelligence/components/RouteComparison";
+import { describeClassification } from "@/services/incidents/classification";
+import { getRouteCorners } from "@/services/routes/geometry";
+import type { RouteResponse } from "@/services/routes/schema";
+import type { SyntheticFixture } from "./load-fixtures";
+import styles from "./IncidentWorkspace.module.css";
+
+const ALL_LAYERS = {
+  streets: true,
+  names: true,
+  reports: true,
+  warnings: true,
+  routes: true,
+};
 
 interface IncidentWorkspaceProps {
-  fixture: IncidentFixture;
-  routeResponse?: RouteResponse;
+  fixture: SyntheticFixture;
+  response: RouteResponse;
 }
 
+/** Shows the made-up example with the same map, list, details and comparison as the real page. */
 export default function IncidentWorkspace({
   fixture,
-  routeResponse,
+  response,
 }: IncidentWorkspaceProps) {
-  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(
-    null,
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [classificationFilter, setClassificationFilter] = useState("all");
+  const [category, setCategory] = useState("all");
 
-  const isSynthetic =
-    "fixture_kind" in fixture && fixture.fixture_kind === "synthetic";
-
-  const reportCount = fixture.incidents.length;
-  const reportNoun = reportCount === 1 ? "report" : "reports";
-  const query = search.trim().toLowerCase();
-
-  const filteredIncidents = fixture.incidents.filter((incident) => {
-    const searchableText = [
-      incident.incident_id,
-      incident.source.record_id,
-      incident.complaint_type,
-      incident.descriptor,
-      incident.location.location_text,
-      incident.location.borough,
+  const incidents = fixture.incidents.filter((incident) => {
+    const { incident_id, complaint_type, descriptor, location } = incident;
+    const text = [
+      incident_id,
+      complaint_type,
+      descriptor,
+      location.location_text,
+      location.borough,
     ]
-      .filter(Boolean)
       .join(" ")
       .toLowerCase();
+    const sameCategory =
+      category === "all" ||
+      category === describeClassification(incident.classification).category;
 
-    const matchesSearch = searchableText.includes(query);
-
-    const matchesClassification =
-      classificationFilter === "all" ||
-      (classificationFilter === "skipped"
-        ? incident.classification.status === "skipped"
-        : incident.classification.status === "ok" &&
-          incident.classification.hazard_type === classificationFilter);
-
-    return matchesSearch && matchesClassification;
+    return sameCategory && text.includes(search.trim().toLowerCase());
   });
+  const selected = incidents.find(
+    ({ incident_id }) => incident_id === selectedId,
+  );
 
-  const selectedIncident =
-    filteredIncidents.find(
-      (incident) => incident.incident_id === selectedIncidentId,
-    ) ?? null;
+  const [map, setMap] = useState<LeafletMap | null>(null);
+  const mapBoxRef = useRef<HTMLDivElement>(null);
+  const view = useMapView(map, mapBoxRef);
+  const showRoutes = () =>
+    view.showRoute(
+      getRouteCorners(response.origin, response.destination, response),
+    );
+  const showStart = useEffectEvent(showRoutes);
+  useEffect(() => showStart(), [map]);
 
-  const locatedReports = filteredIncidents.filter(
-    (incident) => incident.location.coordinate_status === "provided",
-  ).length;
-
-  function selectRouteWarning(incidentId: string) {
+  function selectLinkedReport(incidentId: string) {
     setSearch("");
-    setClassificationFilter("all");
-    setSelectedIncidentId(incidentId);
+    setCategory("all");
+    setSelectedId(incidentId);
   }
 
   return (
-    <>
-      <aside
-        className="dashboard-panel incidents-panel"
-        aria-labelledby="incidents-heading"
-      >
-        <section className="incident-feed" aria-labelledby="incidents-heading">
-          <h1 id="incidents-heading">Incident reports</h1>
-
-          <p>
-            {isSynthetic ? (
-              <>
-                Synthetic example with {reportCount} {reportNoun}. For
-                integration testing.
-              </>
-            ) : (
-              <>
-                Representative sample of {reportCount} {reportNoun} from{" "}
-                {fixture.selection.total_reports_at_clock.toLocaleString(
-                  "en-US",
-                )}{" "}
-                available at this scenario time.
-              </>
-            )}
-          </p>
-
-          <div className="incident-filters">
-            <div className="planner-field">
-              <label htmlFor="incident-search">Search reports</label>
-              <input
-                id="incident-search"
-                type="search"
-                placeholder="ID, complaint or location"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setSelectedIncidentId(null);
-                }}
-                aria-controls="incident-results"
-              />
-            </div>
-
-            <div className="planner-field">
-              <label htmlFor="incident-classification">
-                Safety classification
-              </label>
-              <select
-                id="incident-classification"
-                value={classificationFilter}
-                onChange={(event) => {
-                  setClassificationFilter(event.target.value);
-                  setSelectedIncidentId(null);
-                }}
-                aria-controls="incident-results"
-              >
-                <option value="all">All reports</option>
-                <option value="flood">Flood-rule matches</option>
-                <option value="road_blockage">
-                  Road-blockage-rule matches
-                </option>
-                <option value="skipped">Outside current safety rules</option>
-              </select>
-            </div>
-          </div>
-
-          <p role="status" aria-live="polite" aria-atomic="true">
-            Showing {filteredIncidents.length} of {reportCount}{" "}
-            {isSynthetic ? "synthetic" : "sample"} {reportNoun}
-            {" · "}
-            {locatedReports} located
-            {" · "}
-            {filteredIncidents.length - locatedReports} without map locations.
-          </p>
-
-          <div id="incident-results" className="incident-results">
-            <IncidentList
-              incidents={filteredIncidents}
-              selectedIncidentId={selectedIncidentId}
-              displayTimezone={fixture.display_timezone}
-              onSelect={setSelectedIncidentId}
-            />
-          </div>
-        </section>
-
-        <details
-          className="planner-disclosure"
-          open={routeResponse !== undefined}
-        >
-          <summary>
-            {routeResponse ? "Route comparison" : "Response planner"}
-          </summary>
-
-          <div className="response-panel planner-content">
-            {routeResponse ? (
-              <RouteComparison
-                response={routeResponse}
-                onSelectIncident={selectRouteWarning}
-              />
-            ) : (
-              <ResponsePlanner />
-            )}
-          </div>
-        </details>
-      </aside>
-
-      <section className="map-panel" aria-labelledby="map-heading">
-        <div className="map-heading">
-          <h2 id="map-heading">City map</h2>
-          <span>
-            New York City ·{" "}
-            {isSynthetic
-              ? "Synthetic integration example"
-              : "Representative report sample"}
-          </span>
-        </div>
-
-        <CityMapLoader
-          incidents={filteredIncidents}
-          selectedIncidentId={selectedIncidentId}
-          onSelect={setSelectedIncidentId}
-          routeResponse={routeResponse}
+    <div className={styles.workspace}>
+      <Card as="section" className={styles.panel}>
+        <h2>Incident reports</h2>
+        <label>
+          Search reports
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label>
+          Safety classification
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option value="all">All reports</option>
+            <option value="flood">Flood-rule matches</option>
+            <option value="blockage">Road-blockage-rule matches</option>
+            <option value="other">Outside current safety rules</option>
+          </select>
+        </label>
+        <p role="status">
+          Showing {incidents.length} of {fixture.incidents.length} made-up
+          reports.
+        </p>
+        <IncidentList
+          incidents={incidents}
+          timeZone={fixture.display_timezone}
+          onSelect={setSelectedId}
         />
-      </section>
+      </Card>
 
-      <aside
-        className="dashboard-panel details-panel"
-        aria-labelledby="details-heading"
-      >
-        <h2 id="details-heading">Report details</h2>
-        <IncidentDetails incident={selectedIncident} />
-      </aside>
-    </>
+      <Card as="section" className={styles.panel}>
+        <div className={styles.mapTitle}>
+          <h2>City map</h2>
+          <Button variant="secondary" onClick={showRoutes}>
+            Show the routes
+          </Button>
+        </div>
+        <div ref={mapBoxRef} className={styles.map}>
+          <CityMapLoader
+            mapRef={setMap}
+            layers={ALL_LAYERS}
+            incidents={incidents}
+            selectedIncident={selected ?? null}
+            onSelectIncident={setSelectedId}
+            start={response.origin}
+            destination={response.destination}
+            routes={response}
+            routeName="Made-up route"
+            onOpenRoute={showRoutes}
+          />
+        </div>
+        <MapLegend
+          layers={ALL_LAYERS}
+          reportsShown
+          routesShown={response.route_found}
+          twoRoutes={response.changed_from_shortest}
+          warningsShown
+        />
+      </Card>
+
+      <div className={styles.side}>
+        <Card as="section" className={styles.panel}>
+          <h2>{selected?.complaint_type ?? "Report details"}</h2>
+          {selected ? (
+            <IncidentDetails
+              incident={selected}
+              timeZone={fixture.display_timezone}
+            />
+          ) : (
+            <p>Select a report in the list or on the map.</p>
+          )}
+        </Card>
+        <Card as="section" className={styles.panel}>
+          <h2>Route comparison</h2>
+          <RouteComparison
+            response={response}
+            onSelectIncident={selectLinkedReport}
+          />
+        </Card>
+      </div>
+    </div>
   );
 }

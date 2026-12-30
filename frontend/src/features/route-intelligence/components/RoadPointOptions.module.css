@@ -1,0 +1,26 @@
+.options {
+  font-size: var(--text-xs);
+}
+
+.options summary {
+  padding: 3px 0;
+  color: var(--color-teal-dark);
+  font-weight: var(--weight-bold);
+}
+
+.options label {
+  display: grid;
+  gap: 3px;
+  margin-top: 5px;
+  color: var(--color-text-muted);
+}
+
+.options select {
+  min-height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}

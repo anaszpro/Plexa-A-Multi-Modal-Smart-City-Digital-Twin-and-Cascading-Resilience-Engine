@@ -1,15 +1,17 @@
 import { requestJson } from "@/services/api-client";
 import {
   endpointCandidatesResponseSchema,
-  routeRequestSchema,
+  type RoadPoint,
   routeResponseSchema,
 } from "./schema";
 
-/** The road points closest to a pin on the map, nearest first. */
+export type EndpointRole = "origin" | "destination";
+
+/** The road points closest to a pin on the map, nearest first. This needs no scenario. */
 export function fetchEndpointCandidates(
   latitude: number,
   longitude: number,
-  role: "origin" | "destination",
+  role: EndpointRole,
   signal?: AbortSignal,
 ) {
   return requestJson("/endpoint-candidates", endpointCandidatesResponseSchema, {
@@ -18,23 +20,30 @@ export function fetchEndpointCandidates(
   });
 }
 
-interface IdaRouteInput {
-  as_of_utc: string;
-  origin: {
-    node_id: string;
-    node_level: string;
-  };
-  destination: {
-    node_id: string;
-    node_level: string;
-  };
+interface RouteRequest {
+  scenarioId: string;
+  asOfUtc: string;
+  origin: RoadPoint;
+  destination: RoadPoint;
 }
 
-/** The shortest and the recommended route between two road points at a replay hour. */
-export async function fetchIdaRoute(
-  request: IdaRouteInput,
+/** The shortest and the recommended route between two road points at a moment of a scenario. */
+export function fetchRoute(
+  { scenarioId, asOfUtc, origin, destination }: RouteRequest,
   signal?: AbortSignal,
 ) {
-  const body = routeRequestSchema.parse({ scenario: "ida", ...request });
-  return requestJson("/routes", routeResponseSchema, { body, signal });
+  const toNode = ({ node_id, node_level }: RoadPoint) => ({
+    node_id,
+    node_level,
+  });
+
+  return requestJson("/routes", routeResponseSchema, {
+    body: {
+      scenario: scenarioId,
+      as_of_utc: asOfUtc,
+      origin: toNode(origin),
+      destination: toNode(destination),
+    },
+    signal,
+  });
 }
