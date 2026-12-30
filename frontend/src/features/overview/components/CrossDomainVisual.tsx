@@ -85,7 +85,10 @@ export default function CrossDomainVisual() {
           </div>
         ))}
 
-        <div className={styles.engine} data-active={signal?.engineActive ?? false}>
+        <div
+          className={styles.engine}
+          data-active={signal?.engineActive ?? false}
+        >
           <BrandMark />
           <strong>
             Cascading

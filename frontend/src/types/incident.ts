@@ -9,8 +9,7 @@ import type {
 } from "@/features/integration-demo/synthetic-schema";
 
 export type Incident =
-  | z.infer<typeof incidentSchema>
-  | z.infer<typeof syntheticIncidentSchema>;
+  z.infer<typeof incidentSchema> | z.infer<typeof syntheticIncidentSchema>;
 
 export type IncidentFixture =
   | z.infer<typeof validatedIncidentFixtureSchema>

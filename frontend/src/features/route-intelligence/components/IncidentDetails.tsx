@@ -11,14 +11,10 @@ const roadAssociationLabels = {
   not_available: "No road association available",
 };
 
-export default function IncidentDetails({
-  incident,
-}: IncidentDetailsProps) {
+export default function IncidentDetails({ incident }: IncidentDetailsProps) {
   if (!incident) {
     return (
-      <p className="empty-state">
-        Select a report to inspect its details.
-      </p>
+      <p className="empty-state">Select a report to inspect its details.</p>
     );
   }
 
@@ -82,8 +78,8 @@ export default function IncidentDetails({
       )}
 
       <p className="incident-interpretation">
-        A report or rule match does not confirm a physical hazard
-        or road closure.
+        A report or rule match does not confirm a physical hazard or road
+        closure.
       </p>
 
       <details className="incident-evidence">

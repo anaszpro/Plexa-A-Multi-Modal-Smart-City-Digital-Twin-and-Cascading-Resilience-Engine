@@ -18,8 +18,7 @@ const syntheticLocationSchema = z
       location.latitude === null && location.longitude === null;
 
     if (
-      (location.coordinate_status === "range_valid_pair" &&
-        !hasCoordinates) ||
+      (location.coordinate_status === "range_valid_pair" && !hasCoordinates) ||
       (location.coordinate_status === "missing" && !hasNoCoordinates)
     ) {
       context.addIssue({
@@ -37,13 +36,11 @@ const syntheticLocationSchema = z
         : ("missing" as const),
   }));
 
-const historicalClassification =
-  incidentSchema.shape.classification;
+const historicalClassification = incidentSchema.shape.classification;
 
 const syntheticClassificationSchema = z.discriminatedUnion("status", [
   historicalClassification.options[0].extend({
-    severity:
-      historicalClassification.options[0].shape.severity.nullable(),
+    severity: historicalClassification.options[0].shape.severity.nullable(),
     severity_basis:
       historicalClassification.options[0].shape.severity_basis.nullable(),
     score: historicalClassification.options[0].shape.score.nullable(),
@@ -69,8 +66,7 @@ export const syntheticIncidentSchema = incidentSchema.extend({
   road_association_status: z.enum(["matched", "not_assessed"]),
 });
 
-const historicalProvenance =
-  incidentFixtureSchema.shape.provenance.shape;
+const historicalProvenance = incidentFixtureSchema.shape.provenance.shape;
 
 export const syntheticIncidentFixtureSchema = incidentFixtureSchema
   .extend({
@@ -86,8 +82,7 @@ export const syntheticIncidentFixtureSchema = incidentFixtureSchema
     provenance: z.object({
       classifier_package_id:
         historicalProvenance.classifier_package_id.nullable(),
-      native_scenario_id:
-        historicalProvenance.native_scenario_id.nullable(),
+      native_scenario_id: historicalProvenance.native_scenario_id.nullable(),
       native_run_id: historicalProvenance.native_run_id.nullable(),
       source_request_sha256:
         historicalProvenance.source_request_sha256.nullable(),
@@ -132,9 +127,7 @@ export const syntheticIncidentFixtureSchema = incidentFixtureSchema
       seenIds.add(incident.incident_id);
 
       const createdTime = Date.parse(incident.time.created_utc_assumed);
-      const availableTime = Date.parse(
-        incident.time.availability_utc_assumed
-      );
+      const availableTime = Date.parse(incident.time.availability_utc_assumed);
 
       if (availableTime < createdTime) {
         context.addIssue({

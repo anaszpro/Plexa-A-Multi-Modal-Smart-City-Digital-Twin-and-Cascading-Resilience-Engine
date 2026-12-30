@@ -38,7 +38,10 @@ interface PageMode {
 /** What the right side of the header says on each page. */
 export const PAGE_MODES: Record<string, PageMode> = {
   [ROUTES.overview]: { place: "PLEXA Platform", label: "Platform overview" },
-  [ROUTES.routeIntelligence]: { place: "New York City, US", label: "City overview" },
+  [ROUTES.routeIntelligence]: {
+    place: "New York City, US",
+    label: "City overview",
+  },
   [ROUTES.idaReplay]: {
     place: "New York City, US",
     label: "Historical replay · prototype",

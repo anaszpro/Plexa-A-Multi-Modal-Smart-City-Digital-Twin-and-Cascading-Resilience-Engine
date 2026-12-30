@@ -7,10 +7,7 @@ import type { IconName } from "@/components/common/PlatformIcon";
  */
 
 export type DomainId =
-  | "environment"
-  | "mobility"
-  | "citizen-signals"
-  | "infrastructure";
+  "environment" | "mobility" | "citizen-signals" | "infrastructure";
 
 interface Point {
   /** Position in the picture, as a percentage of its width and height. */
@@ -28,10 +25,38 @@ export interface Domain extends Point {
 export const ENGINE: Point = { x: 50, y: 50 };
 
 export const DOMAINS: Domain[] = [
-  { id: "environment", label: "Environment", detail: "Hazard signals", icon: "cloud-rain", x: 18, y: 25 },
-  { id: "mobility", label: "Mobility", detail: "Road networks", icon: "route", x: 82, y: 25 },
-  { id: "citizen-signals", label: "Citizen signals", detail: "Incident evidence", icon: "report", x: 18, y: 75 },
-  { id: "infrastructure", label: "Infrastructure", detail: "Utility dependencies", icon: "bolt", x: 82, y: 75 },
+  {
+    id: "environment",
+    label: "Environment",
+    detail: "Hazard signals",
+    icon: "cloud-rain",
+    x: 18,
+    y: 25,
+  },
+  {
+    id: "mobility",
+    label: "Mobility",
+    detail: "Road networks",
+    icon: "route",
+    x: 82,
+    y: 25,
+  },
+  {
+    id: "citizen-signals",
+    label: "Citizen signals",
+    detail: "Incident evidence",
+    icon: "report",
+    x: 18,
+    y: 75,
+  },
+  {
+    id: "infrastructure",
+    label: "Infrastructure",
+    detail: "Utility dependencies",
+    icon: "bolt",
+    x: 82,
+    y: 75,
+  },
 ];
 
 /** Who signals whom, in order. The list repeats for as long as the page is open. */
@@ -111,6 +136,11 @@ export function getSignalStep(step: number): SignalStep {
         },
       };
     case "arrived":
-      return { duration, activeDomain: to.id, engineActive: false, travel: null };
+      return {
+        duration,
+        activeDomain: to.id,
+        engineActive: false,
+        travel: null,
+      };
   }
 }

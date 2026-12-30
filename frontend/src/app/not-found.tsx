@@ -11,7 +11,9 @@ export default function NotFound() {
     <PageContainer>
       <EmptyState
         title="Page not found"
-        action={<LinkButton href={ROUTES.overview}>Go to the overview</LinkButton>}
+        action={
+          <LinkButton href={ROUTES.overview}>Go to the overview</LinkButton>
+        }
       >
         There is no page at this address. Check the link, or start again from
         the overview.

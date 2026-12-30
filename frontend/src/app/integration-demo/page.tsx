@@ -14,25 +14,20 @@ export default function IntegrationDemoPage() {
   const routeFixture = loadSyntheticRouteFixture();
   const routeResponse = routeFixture.response;
 
-  const sameScenario =
-    fixture.scenario_id === routeResponse.scenario_id;
+  const sameScenario = fixture.scenario_id === routeResponse.scenario_id;
 
   const sameClock =
-    Date.parse(fixture.as_of_utc) ===
-    Date.parse(routeResponse.as_of_utc);
+    Date.parse(fixture.as_of_utc) === Date.parse(routeResponse.as_of_utc);
 
   if (!sameScenario || !sameClock) {
     throw new Error(
-      "Incident and route fixtures must share the same scenario and clock."
+      "Incident and route fixtures must share the same scenario and clock.",
     );
   }
 
   if (routeResponse.route_found) {
     const incidentsById = new Map(
-      fixture.incidents.map((incident) => [
-        incident.incident_id,
-        incident,
-      ])
+      fixture.incidents.map((incident) => [incident.incident_id, incident]),
     );
 
     const routes = [
@@ -46,7 +41,7 @@ export default function IntegrationDemoPage() {
 
         if (!incident) {
           throw new Error(
-            `Route warning references an unknown incident: ${warning.incident_id}`
+            `Route warning references an unknown incident: ${warning.incident_id}`,
           );
         }
 
@@ -55,7 +50,7 @@ export default function IntegrationDemoPage() {
           warning.rule_id !== incident.classification.rule_id
         ) {
           throw new Error(
-            `Route warning rule does not match incident: ${warning.incident_id}`
+            `Route warning rule does not match incident: ${warning.incident_id}`,
           );
         }
       }
@@ -75,20 +70,12 @@ export default function IntegrationDemoPage() {
   return (
     <div className="dashboard">
       <div className="dashboard-workspace">
-        <IncidentWorkspace
-          fixture={fixture}
-          routeResponse={routeResponse}
-        />
+        <IncidentWorkspace fixture={fixture} routeResponse={routeResponse} />
 
-        <section
-          className="timeline-panel"
-          aria-labelledby="timeline-heading"
-        >
+        <section className="timeline-panel" aria-labelledby="timeline-heading">
           <div>
             <h2 id="timeline-heading">Synthetic Ida example</h2>
-            <p>
-              Static integration fixture · America/New_York
-            </p>
+            <p>Static integration fixture · America/New_York</p>
           </div>
 
           <time dateTime={fixture.as_of_utc}>{scenarioTime}</time>

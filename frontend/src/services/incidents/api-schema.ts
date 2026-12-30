@@ -36,11 +36,13 @@ export const apiIncidentSchema = z.object({
     hazard_type: nullableText,
     severity: nullableText,
     severity_basis: nullableText,
-    score: z.object({
-      value: z.number(),
-      kind: nullableText,
-      calibrated: z.boolean().nullable(),
-    }).nullable(),
+    score: z
+      .object({
+        value: z.number(),
+        kind: nullableText,
+        calibrated: z.boolean().nullable(),
+      })
+      .nullable(),
     warnings: z.array(z.string()),
   }),
   verification_status: z.literal("unverified"),

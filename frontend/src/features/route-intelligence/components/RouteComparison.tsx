@@ -22,16 +22,15 @@ export default function RouteComparison({
 }: RouteComparisonProps) {
   if (!response.route_found) {
     return (
-      <section
-        className="route-comparison"
-        aria-labelledby="routes-heading"
-      >
-        <h2 id="routes-heading" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+      <section className="route-comparison" aria-labelledby="routes-heading">
+        <h2
+          id="routes-heading"
+          ref={headingRef}
+          tabIndex={headingRef ? -1 : undefined}
+        >
           Route comparison
         </h2>
-        <p role="status">
-          No route found between the selected endpoints.
-        </p>
+        <p role="status">No route found between the selected endpoints.</p>
       </section>
     );
   }
@@ -50,11 +49,12 @@ export default function RouteComparison({
   ];
 
   return (
-    <section
-      className="route-comparison"
-      aria-labelledby="routes-heading"
-    >
-      <h2 id="routes-heading" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
+    <section className="route-comparison" aria-labelledby="routes-heading">
+      <h2
+        id="routes-heading"
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
+      >
         Route comparison
       </h2>
 
@@ -78,14 +78,12 @@ export default function RouteComparison({
               <dd>{formatNumber(route.distance_m)} m</dd>
 
               <dt>Routing cost</dt>
-              <dd>
-                {formatNumber(route.routing_cost_m)} equivalent metres
-              </dd>
+              <dd>{formatNumber(route.routing_cost_m)} equivalent metres</dd>
 
               <dt>Traffic estimate coverage</dt>
               <dd>
-                {formatNumber(route.traffic_coverage.percent)}% of
-                route distance
+                {formatNumber(route.traffic_coverage.percent)}% of route
+                distance
               </dd>
             </dl>
 
@@ -94,19 +92,13 @@ export default function RouteComparison({
 
               <dl>
                 <dt>Estimated traffic</dt>
-                <dd>
-                  {formatNumber(route.penalties_m.traffic)} m
-                </dd>
+                <dd>{formatNumber(route.penalties_m.traffic)} m</dd>
 
                 <dt>Missing traffic estimates</dt>
-                <dd>
-                  {formatNumber(route.penalties_m.missing_traffic)} m
-                </dd>
+                <dd>{formatNumber(route.penalties_m.missing_traffic)} m</dd>
 
                 <dt>Road warnings</dt>
-                <dd>
-                  {formatNumber(route.penalties_m.road_warning)} m
-                </dd>
+                <dd>{formatNumber(route.penalties_m.road_warning)} m</dd>
               </dl>
             </details>
 
@@ -119,9 +111,7 @@ export default function RouteComparison({
                     <li key={warning.incident_id}>
                       <button
                         type="button"
-                        onClick={() =>
-                          onSelectIncident(warning.incident_id)
-                        }
+                        onClick={() => onSelectIncident(warning.incident_id)}
                       >
                         View report {warning.incident_id}
                       </button>
@@ -137,8 +127,8 @@ export default function RouteComparison({
       </div>
 
       <p className="field-help">
-        Routing cost combines distance and penalties. It is not travel
-        time. No linked warnings does not establish that a route is safe.
+        Routing cost combines distance and penalties. It is not travel time. No
+        linked warnings does not establish that a route is safe.
       </p>
     </section>
   );

@@ -15,12 +15,17 @@
 }
 
 .diagram {
-  background: radial-gradient(ellipse at 50% 50%, #2875654d 0%, transparent 62%);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    #2875654d 0%,
+    transparent 62%
+  );
 }
 
 /* A static picture of the boroughs and major roads, faded at the edges. */
 .basemap {
-  background: url("/images/overview/nyc-network.svg") center / auto 130% no-repeat;
+  background: url("/images/overview/nyc-network.svg") center / auto 130%
+    no-repeat;
   mask-image: radial-gradient(ellipse 58% 68% at center, #000 45%, transparent);
 }
 
@@ -94,7 +99,9 @@
 .node {
   --icon-color: #a8ddce;
   --node-width: 158px;
-  --edge: calc(var(--node-width) / 2 + 8px); /* keeps the box inside a narrow screen */
+  --edge: calc(
+    var(--node-width) / 2 + 8px
+  ); /* keeps the box inside a narrow screen */
 
   position: absolute;
   top: var(--y);

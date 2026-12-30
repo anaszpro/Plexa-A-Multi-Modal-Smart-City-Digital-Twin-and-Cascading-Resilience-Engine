@@ -6,7 +6,7 @@ const timestamp = z.iso.datetime({ offset: true });
 
 const predictionHour = timestamp.refine(
   (value) => Date.parse(value) % 3_600_000 === 0,
-  "Prediction time must be an exact hour."
+  "Prediction time must be an exact hour.",
 );
 
 const nodeSchema = z.object({
@@ -59,14 +59,10 @@ const multiLineStringGeometrySchema = z.object({
   coordinates: z.array(z.array(positionSchema).min(2)).min(1),
 });
 
-
 const edgeSchema = z.object({
   type: z.literal("Feature"),
 
-  geometry: z.union([
-    lineStringGeometrySchema,
-    multiLineStringGeometrySchema,
-  ]),
+  geometry: z.union([lineStringGeometrySchema, multiLineStringGeometrySchema]),
 
   properties: z.object({
     lion_segment_id: z.string().min(1),
@@ -98,7 +94,7 @@ export const routeSchema = z.object({
     z.object({
       incident_id: z.string().min(1),
       rule_id: z.string().min(1).nullable(),
-    })
+    }),
   ),
 
   geometry: z.object({
@@ -125,10 +121,7 @@ const responseFields = {
   origin: endpointSchema,
   destination: endpointSchema,
 
-  climate_road_statuses: z.record(
-    z.string(),
-    z.number().int().nonnegative()
-  ),
+  climate_road_statuses: z.record(z.string(), z.number().int().nonnegative()),
 };
 
 export const routeResponseSchema = z

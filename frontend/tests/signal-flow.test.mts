@@ -7,7 +7,9 @@ import {
   STEP_COUNT,
 } from "@/features/overview/signal-flow";
 
-const steps = Array.from({ length: STEP_COUNT }, (_, step) => getSignalStep(step));
+const steps = Array.from({ length: STEP_COUNT }, (_, step) =>
+  getSignalStep(step),
+);
 const domainIds = DOMAINS.map(({ id }) => id).sort();
 
 describe("Overview signal flow", () => {
@@ -24,8 +26,14 @@ describe("Overview signal flow", () => {
     const senders = steps.filter((step) => step.travel && !step.engineActive);
     const receivers = steps.filter((step) => step.travel && step.engineActive);
 
-    assert.deepEqual(senders.map((step) => step.activeDomain).sort(), domainIds);
-    assert.deepEqual(receivers.map((step) => step.activeDomain).sort(), domainIds);
+    assert.deepEqual(
+      senders.map((step) => step.activeDomain).sort(),
+      domainIds,
+    );
+    assert.deepEqual(
+      receivers.map((step) => step.activeDomain).sort(),
+      domainIds,
+    );
   });
 
   it("always passes through the engine between two domains", () => {
@@ -49,7 +57,10 @@ describe("Overview signal flow", () => {
       for (const point of [travel.from, travel.to]) {
         const acrossX = (point.x - domain.x) / (ENGINE.x - domain.x);
         const acrossY = (point.y - domain.y) / (ENGINE.y - domain.y);
-        assert.ok(Math.abs(acrossX - acrossY) < 1e-9, "the point is off the line");
+        assert.ok(
+          Math.abs(acrossX - acrossY) < 1e-9,
+          "the point is off the line",
+        );
         assert.ok(acrossX > 0 && acrossX < 1, "the point is outside the line");
       }
     }
