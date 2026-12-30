@@ -2,11 +2,11 @@ import type { z } from "zod";
 import type {
   incidentSchema,
   validatedIncidentFixtureSchema,
-} from "@/lib/incidents/schema";
+} from "@/services/incidents/schema";
 import type {
   syntheticIncidentSchema,
   syntheticIncidentFixtureSchema,
-} from "@/lib/incidents/synthetic-schema";
+} from "@/features/integration-demo/synthetic-schema";
 
 export type Incident =
   | z.infer<typeof incidentSchema>

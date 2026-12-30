@@ -1,17 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import IncidentDetails from "@/components/incidents/IncidentDetails";
-import IncidentList from "@/components/incidents/IncidentList";
-import CityMapLoader from "@/components/map/CityMapLoader";
-import RouteComparison from "@/components/routes/RouteComparison";
-import { fetchEndpointCandidates, fetchIdaRoute } from "@/lib/routes/api";
-import type { MapPoint, MapSelectionRole } from "@/components/map/types";
-import type { EndpointCandidate, RouteResponse } from "@/lib/routes/schema";
+import IncidentDetails from "./components/IncidentDetails";
+import IncidentList from "./components/IncidentList";
+import CityMapLoader from "@/components/maps/CityMapLoader";
+import RouteComparison from "./components/RouteComparison";
+import { fetchEndpointCandidates, fetchIdaRoute } from "@/services/routes/api";
+import type { MapPoint, MapSelectionRole } from "@/components/maps/types";
+import type { EndpointCandidate, RouteResponse } from "@/services/routes/schema";
 import {
   apiIncidentPageSchema,
   type ApiIncidentPage,
-} from "@/lib/incidents/api-schema";
+} from "@/services/incidents/api-schema";
 
 const REPLAY_START_MS = Date.parse("2021-09-01T04:00:00Z");
 const FRAME_COUNT = 48;
@@ -67,7 +67,7 @@ async function fetchIncidents(
   return apiIncidentPageSchema.parse(await response.json());
 }
 
-export default function IdaPage() {
+export default function IdaDashboard() {
   const [frameIndex, setFrameIndex] = useState(DEFAULT_FRAME_INDEX);
   const [playing, setPlaying] = useState(false);
   const [page, setPage] = useState<ApiIncidentPage | null>(null);
@@ -466,9 +466,7 @@ export default function IdaPage() {
         setError("Could not load more reports. Try again.");
       }
     } finally {
-      if (!controller.signal.aborted) {
-        setLoadingMore(false);
-      }
+      setLoadingMore(false);
     }
   }
 
@@ -478,7 +476,7 @@ export default function IdaPage() {
   ] as const;
 
   return (
-    <main className="ida-dashboard">
+    <div className="ida-dashboard">
       <h1>Hurricane Ida replay</h1>
 
       <section className="timeline-panel ida-replay-panel" aria-labelledby="ida-timeline-heading">
@@ -689,6 +687,6 @@ export default function IdaPage() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }

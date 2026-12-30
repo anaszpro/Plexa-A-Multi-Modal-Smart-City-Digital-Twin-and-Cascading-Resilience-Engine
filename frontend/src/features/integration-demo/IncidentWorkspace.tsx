@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import type { IncidentFixture } from "@/types/incident";
-import type { RouteResponse } from "@/lib/routes/schema";
-import ResponsePlanner from "@/components/response/ResponsePlanner";
-import CityMapLoader from "@/components/map/CityMapLoader";
-import RouteComparison from "@/components/routes/RouteComparison";
-import IncidentList from "./IncidentList";
-import IncidentDetails from "./IncidentDetails";
+import type { RouteResponse } from "@/services/routes/schema";
+import ResponsePlanner from "./ResponsePlanner";
+import CityMapLoader from "@/components/maps/CityMapLoader";
+import RouteComparison from "@/features/route-intelligence/components/RouteComparison";
+import IncidentList from "@/features/route-intelligence/components/IncidentList";
+import IncidentDetails from "@/features/route-intelligence/components/IncidentDetails";
 
 interface IncidentWorkspaceProps {
   fixture: IncidentFixture;

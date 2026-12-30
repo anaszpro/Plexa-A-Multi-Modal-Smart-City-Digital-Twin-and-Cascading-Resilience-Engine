@@ -1,7 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
-import type { RouteResponse } from "@/lib/routes/schema";
+import type { RouteResponse } from "@/services/routes/schema";
 
 interface RouteComparisonProps {
   response: RouteResponse;

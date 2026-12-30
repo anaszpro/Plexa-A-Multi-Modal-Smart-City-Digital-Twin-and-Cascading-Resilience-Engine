@@ -1,7 +1,7 @@
 "use client";
 
 import type { Incident } from "@/types/incident";
-import type { ApiIncidentPage } from "@/lib/incidents/api-schema";
+import type { ApiIncidentPage } from "@/services/incidents/api-schema";
 
 interface IncidentListProps {
   incidents: (Incident | ApiIncidentPage["incidents"][number])[];

@@ -10,7 +10,7 @@ import {
   Tooltip,
   useMapEvents,
 } from "react-leaflet";
-import type { Route, RouteResponse } from "@/lib/routes/schema";
+import type { Route, RouteResponse } from "@/services/routes/schema";
 import type { CityMapProps, MapPoint } from "./types";
 import "leaflet/dist/leaflet.css";
 
@@ -19,27 +19,27 @@ function markerAppearance(incident: CityMapProps["incidents"][number]) {
 
   if (status === "skipped") {
     return {
-      color: "#64748b",
+      color: "var(--color-map-other)",
       label: "Outside current safety rules",
     };
   }
 
   if (status === "ok" && hazardType === "flood") {
     return {
-      color: "#2459b8",
+      color: "var(--color-map-flood)",
       label: "Flood-rule match",
     };
   }
 
   if (status === "ok" && hazardType === "road_blockage") {
     return {
-      color: "#b45309",
+      color: "var(--color-map-blockage)",
       label: "Road-blockage-rule match",
     };
   }
 
   return {
-    color: "#64748b",
+    color: "var(--color-map-other)",
     label: "Safety classification unavailable",
   };
 }
@@ -94,7 +94,7 @@ function RouteEndpointMarker({
       radius={isStart ? 14 : 11}
       interactive={false}
       pathOptions={{
-        color: "#172335",
+        color: "var(--color-text)",
         weight: 3,
         fill: !isStart,
         fillColor: "#ffffff",
@@ -127,14 +127,14 @@ function RouteLayers({ response }: { response: RouteResponse }) {
     {
       key: "shortest",
       label: "Shortest route",
-      color: "#475569",
+      color: "var(--color-route-shortest)",
       dashArray: "8 6",
       route: response.routes.shortest,
     },
     {
       key: "recommended",
       label: "Recommended route",
-      color: "#2459b8",
+      color: "var(--color-route-recommended)",
       dashArray: undefined,
       route: response.routes.recommended,
     },
@@ -339,7 +339,7 @@ export default function CityMap({
               center={[latitude, longitude]}
               radius={isSelected ? 11 : 7}
               pathOptions={{
-                color: isSelected ? "#111827" : appearance.color,
+                color: isSelected ? "var(--color-text)" : appearance.color,
                 fillColor: appearance.color,
                 fillOpacity: isSelected ? 1 : 0.8,
                 weight: isSelected ? 4 : 2,

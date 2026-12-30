@@ -1,6 +1,6 @@
 import type { Incident } from "@/types/incident";
-import type { ApiIncidentPage } from "@/lib/incidents/api-schema";
-import type { RouteResponse } from "@/lib/routes/schema";
+import type { ApiIncidentPage } from "@/services/incidents/api-schema";
+import type { RouteResponse } from "@/services/routes/schema";
 
 export type MapSelectionRole = "origin" | "destination";
 

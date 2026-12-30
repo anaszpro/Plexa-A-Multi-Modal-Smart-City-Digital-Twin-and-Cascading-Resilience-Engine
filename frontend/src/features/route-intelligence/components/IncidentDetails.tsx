@@ -1,5 +1,5 @@
 import type { Incident } from "@/types/incident";
-import type { ApiIncidentPage } from "@/lib/incidents/api-schema";
+import type { ApiIncidentPage } from "@/services/incidents/api-schema";
 
 interface IncidentDetailsProps {
   incident: Incident | ApiIncidentPage["incidents"][number] | null;

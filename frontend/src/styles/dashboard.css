@@ -1,97 +1,32 @@
-@import "tailwindcss";
-
-/* Theme */
+/*
+ * Styles for the Ida replay and the integration demo, kept from the first version.
+ * They move next to their components when the Route Intelligence design is final.
+ * The short names below point at the design tokens, so colours match every other page.
+ */
 
 :root {
-  --background: #f3f5f8;
-  --surface: #ffffff;
-  --foreground: #172335;
-  --muted: #526176;
-  --border: #dce2ea;
-  --accent: #2459b8;
+  --background: var(--color-page);
+  --surface: var(--color-surface);
+  --foreground: var(--color-text);
+  --muted: var(--color-text-muted);
+  --border: var(--color-border);
+  --accent: var(--color-teal-dark);
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-h1,
-h2,
-p {
-  margin: 0;
-}
-
-h1,
-h2 {
+.dashboard h1,
+.dashboard h2,
+.ida-dashboard h1,
+.ida-dashboard h2 {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
 
-/* Keyboard access */
-
-.skip-link {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 100;
-  padding: 10px 16px;
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--accent);
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-
 /* Dashboard structure */
 
 .dashboard {
-  min-height: 100dvh;
-}
-
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
-  background: #132238;
-  color: #ffffff;
-}
-
-.brand {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.brand-description {
-  color: #c5d0df;
-  font-size: 13px;
-}
-
-.prototype-label {
-  padding: 5px 10px;
-  border: 1px solid #65768e;
-  border-radius: 5px;
-  font-size: 12px;
+  min-height: calc(100dvh - var(--header-height));
+  line-height: 1.6;
 }
 
 .dashboard-workspace {
@@ -99,7 +34,7 @@ h2 {
   grid-template-columns: 280px minmax(0, 1fr) 280px;
   grid-template-rows: minmax(560px, 1fr) auto;
   gap: 16px;
-  min-height: calc(100dvh - 94px);
+  min-height: calc(100dvh - var(--header-height));
   padding: 20px;
 }
 
@@ -168,7 +103,7 @@ h2 {
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid #8795a8;
+  border: 1px solid var(--color-border-control);
   border-radius: 6px;
   background: var(--surface);
   color: var(--foreground);
@@ -207,12 +142,12 @@ h2 {
 }
 
 .incident-item:hover {
-  background: #f3f6fb;
+  background: var(--color-page);
 }
 
 .incident-item[aria-pressed="true"] {
   border-color: var(--accent);
-  background: #edf3ff;
+  background: var(--color-surface-tint);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
@@ -233,7 +168,7 @@ h2 {
 }
 
 .incident-location-warning {
-  color: #854800;
+  color: var(--color-warning-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -293,7 +228,7 @@ h2 {
 
 .planner-submit:disabled {
   border-color: var(--border);
-  background: #e8edf3;
+  background: var(--color-page);
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -330,7 +265,7 @@ h2 {
   gap: 8px;
   min-height: 400px;
   padding: 32px;
-  background: #eaf0f3;
+  background: var(--color-surface-tint);
   text-align: center;
 }
 
@@ -380,12 +315,12 @@ h2 {
 }
 
 .incident-map-toolbar button:hover:not(:disabled) {
-  background: #edf3ff;
+  background: var(--color-surface-tint);
 }
 
 .incident-map-toolbar button:disabled {
   border-color: var(--border);
-  background: #e8edf3;
+  background: var(--color-page);
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -415,15 +350,15 @@ h2 {
 }
 
 .incident-map-swatch.flood {
-  background: #2459b8;
+  background: var(--color-map-flood);
 }
 
 .incident-map-swatch.blockage {
-  background: #b45309;
+  background: var(--color-map-blockage);
 }
 
 .incident-map-swatch.skipped {
-  background: #64748b;
+  background: var(--color-map-other);
 }
 
 /* Selected report details */
@@ -458,7 +393,7 @@ h2 {
   padding: 12px;
   border-left: 3px solid var(--accent);
   border-radius: 4px;
-  background: #edf3ff;
+  background: var(--color-surface-tint);
   font-size: 13px;
 }
 
@@ -520,8 +455,8 @@ h2 {
 @media (min-width: 1200px) and (min-height: 650px) {
   .dashboard {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - var(--header-height));
     min-height: 0;
   }
 
@@ -602,11 +537,6 @@ h2 {
 /* Mobile layout */
 
 @media (max-width: 767px) {
-  .dashboard-header {
-    flex-wrap: wrap;
-    padding: 16px;
-  }
-
   .dashboard-workspace {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -650,13 +580,13 @@ h2 {
 .route-card {
   padding: 14px;
   border: 1px solid var(--border);
-  border-left: 4px solid #64748b;
+  border-left: 4px solid var(--color-route-shortest);
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
 
 .route-card--recommended {
-  border-left-color: var(--accent);
+  border-left-color: var(--color-route-recommended);
 }
 
 .route-card h3 {
@@ -726,7 +656,7 @@ h2 {
 }
 
 .route-warnings button:hover {
-  background: #edf3ff;
+  background: var(--color-surface-tint);
 }
 
 .route-comparison > .field-help {
@@ -752,12 +682,12 @@ h2 {
 }
 
 .route-map-swatch--shortest {
-  border-color: #475569;
+  border-color: var(--color-route-shortest);
   border-top-style: dashed;
 }
 
 .route-map-swatch--recommended {
-  border-color: var(--accent);
+  border-color: var(--color-route-recommended);
 }
 
 .map-route-status {
@@ -776,6 +706,7 @@ h2 {
   max-width: 1520px;
   margin-inline: auto;
   padding: clamp(12px, 2vw, 28px);
+  line-height: 1.6;
 }
 
 .ida-dashboard > h1 {
@@ -837,7 +768,7 @@ h2 {
 }
 
 .ida-dashboard [role="alert"] {
-  color: #9f241d;
+  color: var(--color-error);
 }
 
 .ida-route-steps {
@@ -855,7 +786,7 @@ h2 {
   min-width: 0;
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid #8795a8;
+  border: 1px solid var(--color-border-control);
   border-radius: 6px;
   background: var(--surface);
   color: var(--foreground);
@@ -883,7 +814,7 @@ h2 {
 
 .ida-step-status {
   margin: 4px 0 0 10px;
-  color: #365a48;
+  color: var(--color-teal-dark);
   font-size: 13px;
 }
 
@@ -946,7 +877,7 @@ h2 {
   left: 50%;
   width: 18px;
   height: 18px;
-  border: 2px solid #172335;
+  border: 2px solid var(--color-text);
   border-radius: 50%;
   box-shadow: 0 0 0 2px #fff;
   content: "";
