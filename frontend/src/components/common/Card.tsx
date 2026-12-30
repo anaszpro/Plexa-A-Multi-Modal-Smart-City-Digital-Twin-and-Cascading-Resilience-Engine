@@ -1,25 +1,25 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes } from "react";
 import styles from "./Card.module.css";
 
-interface CardProps {
-  as?: "article" | "li" | "section";
+interface CardProps extends HTMLAttributes<HTMLElement> {
+  as?: "article" | "aside" | "li" | "section";
   highlighted?: boolean;
-  className?: string;
-  children: ReactNode;
+  /** For panels that lie above the map: rounder corners and a deeper shadow. */
+  floating?: boolean;
 }
 
 /** White panel with the shared border, corners and shadow. */
 export default function Card({
   as: Element = "article",
   highlighted = false,
+  floating = false,
   className = "",
-  children,
+  ...elementProps
 }: CardProps) {
   return (
     <Element
-      className={`${styles.card} ${highlighted ? styles.highlighted : ""} ${className}`}
-    >
-      {children}
-    </Element>
+      {...elementProps}
+      className={`${styles.card} ${highlighted ? styles.highlighted : ""} ${floating ? styles.floating : ""} ${className}`}
+    />
   );
 }

@@ -10,3 +10,9 @@
   border-color: var(--color-border-strong);
   background: var(--color-surface-tint);
 }
+
+.floating {
+  border-color: #d2e0d5;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+}

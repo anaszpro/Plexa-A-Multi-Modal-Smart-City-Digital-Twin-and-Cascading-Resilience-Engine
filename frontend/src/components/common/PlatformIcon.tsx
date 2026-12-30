@@ -47,6 +47,40 @@ const ICONS = {
   ),
   "arrow-right": <path d="M4 12h16M13 5l7 7-7 7" />,
   "arrow-up-right": <path d="M5 19 19 5M10 5h9v9" />,
+  "arrow-left": <path d="M20 12H4M11 5l-7 7 7 7" />,
+
+  // Map tools
+  north: <path d="M12 9.5V2.5M8.5 6 12 2.5 15.5 6M8.5 21v-7.5l7 7.5v-7.5" />,
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </>
+  ),
+  "fit-route": (
+    <>
+      <path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16" />
+      <path d="m8 15.5 3-5 2.5 3L16 8.5" />
+    </>
+  ),
+  names: <path d="M5 19 12 5l7 14M7.7 14h8.6" />,
+  enlarge: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  shrink: <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />,
+  locate: (
+    <>
+      <circle cx="12" cy="12" r="5.5" />
+      <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
+    </>
+  ),
+
+  // General controls
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  play: <path d="M8 5v14l11-7Z" />,
+  pause: <path d="M9 5v14M15 5v14" />,
+  previous: <path d="M18 5v14L8 12ZM6 5v14" />,
+  next: <path d="m6 5 10 7-10 7ZM18 5v14" />,
 };
 
 export type IconName = keyof typeof ICONS;

@@ -9,6 +9,13 @@ body {
   line-height: 1.45;
 }
 
+/* Tailwind's reset gives buttons an arrow, but everything here can be clicked. */
+button:enabled,
+select:enabled,
+summary {
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
