@@ -90,16 +90,22 @@ It illustrates the planned architecture. It uses no live or modelled data.
 
 ### Route Intelligence, part by part
 
-`src/features/route-intelligence/RouteWorkspace.tsx` connects everything on this page. In the first table, files without a folder are in `src/features/route-intelligence/components/`.
+`src/features/route-intelligence/RouteWorkspace.tsx` connects everything on this page. In the first table, the files are in `src/features/route-intelligence/components/` unless a longer path is given.
 
 | What you see | File |
 | --- | --- |
-| Route planner on the left | `RoutePlanner.tsx`, with `EndpointField.tsx` and `RoadPointOptions.tsx` |
+| Route planner on the left | `planner/RoutePlanner.tsx`, with `EndpointField.tsx` and `RoadPointOptions.tsx` |
+| Card “Climate & mobility” | `ClimateMobilityCard.tsx` |
 | Label and messages above the map | `MapStatus.tsx` and `MapNotice.tsx` |
 | Timeline at the bottom | `ReplayTimeline.tsx` |
-| Panel on the right | `AnalysisPanel.tsx` |
-| Its tab “Comparison” | `RouteComparison.tsx` |
-| Its tab “Evidence” | `ReportEvidence.tsx`, with `IncidentList.tsx` and `IncidentDetails.tsx` |
+| Panel on the right, with its three tabs | `AnalysisPanel.tsx` |
+| Tab “Comparison” | `comparison/RouteComparison.tsx` |
+| … the dark box with the percentage | `comparison/CostResult.tsx` |
+| … the cost bars | `comparison/CostBreakdown.tsx` |
+| Tab “Replay trend” | `trend/ReplayTrend.tsx`, with the chart in `trend/CostChart.tsx` |
+| Tab “Evidence” | `evidence/ReportEvidence.tsx`, with `IncidentList.tsx` and `IncidentDetails.tsx` |
+| … the chart of new reports | `evidence/ReportArrivals.tsx` |
+| Choosing an hour inside a chart | `charts/HourChart.tsx` |
 | The map | `src/components/maps/CityMap.tsx`, with one file per layer in `layers/` |
 | Map buttons, layers, search and legend | `src/components/maps/controls/` |
 | Where each panel stands, also on small screens | `src/features/route-intelligence/RouteWorkspace.module.css` |
@@ -108,12 +114,41 @@ It illustrates the planned architecture. It uses no live or modelled data.
 | --- | --- |
 | The replay hour, and playing | `hooks/useReplayClock.ts` |
 | The reports of this hour | `hooks/useIncidentReports.ts` |
-| The route comparison of this hour | `hooks/useRouteComparison.ts` |
+| The route comparison of this hour, and of all hours | `hooks/useRouteComparison.ts` |
+| The reports behind a road warning | `hooks/useReportLookup.ts` |
+| How many reports there were at each hour | `hooks/useReportCounts.ts` |
 | Choosing start and destination | `hooks/useRoutePlanner.ts` |
 | The 250 m limit, and “not twice the same point” | `route-planning.ts` |
+| The sentences that explain a result | `cost-texts.ts` |
+| The numbers and lines of the cost chart | `cost-history.ts` |
 | All of the replay together | `hooks/useReplay.ts` |
 | Moving the map into the space between the panels | `src/components/maps/useMapView.ts` |
-| Name, dates, hours and prepared example of a scenario | `src/features/scenarios/scenarios.ts` |
+| Name, dates, hours and examples of a scenario | `src/features/scenarios/scenarios.ts` |
+
+### Where the numbers in the panels come from
+
+The page calculates no route costs. It shows what the backend sends, and works out only percentages and differences.
+
+| What you see | Value in the answer of the backend |
+| --- | --- |
+| Distance, modeled cost, traffic coverage | `distance_m`, `routing_cost_m` and `traffic_coverage` of each route |
+| The large percentage | (shortest cost − recommended cost) ÷ shortest cost × 100, in `src/services/routes/costs.ts` |
+| Cost bars | `distance_m` and the three values in `penalties_m` |
+| Linked reports | `safety_warnings`. Each report is then loaded by its ID |
+| Flood alerts and flood score | `climate_alert` and `climate_flood_report_score` of each road section |
+| Vehicles per hour | `estimated_vehicles_per_hour` of each road section. The busiest section of a street counts |
+| New reports per hour | The number of reports at one hour minus the number at the hour before |
+
+Modeled cost is measured in equivalent metres: the distance plus penalties for traffic, missing traffic data and road warnings. It is not travel time.
+
+### The two examples
+
+| Example | Road points | What it shows |
+| --- | --- | --- |
+| Church Avenue | `0018022` to `9033797` | Road warnings. Both routes cost the same until hour 22. At hour 23 the recommended route costs 15.9% less, and from hour 24 on 28.7% less. These streets have no traffic estimates |
+| Ocean Parkway | `0087862` to `0016623` | Traffic estimates. They cover 92% of both routes and make the side road cheaper than the main road in every hour: 19.2% at hour 23, and at least 2.6%. There are no road warnings |
+
+Both are ordinary requests to the backend. The frontend stores only the road points, never a result.
 
 ### How the replay keeps its data together
 
@@ -121,8 +156,7 @@ It illustrates the planned architecture. It uses no live or modelled data.
 2. The reports and the route comparison ask the backend for that same moment. The reports go first, because a comparison takes 2 to 3 seconds.
 3. `src/hooks/useRequests.ts` sends one request at a time and cancels requests that are no longer needed. It keeps every answer under its hour, so a late answer never appears at another hour.
 4. The next hour is loaded ahead. While the replay plays, it waits until that data has arrived.
-
-The page calculates no costs. It shows the numbers of the backend, and works out only how many percent lower one is than the other (`src/services/routes/costs.ts`).
+5. The map, the panels and both charts read the same hour and the same answers. A click in a chart changes the hour for the whole page.
 
 ### Where the city map comes from
 
@@ -184,8 +218,10 @@ The backend needs about half a minute to start, and its first answer takes anoth
 ## Known limitations
 
 - Comparing routes and showing reports needs a scenario. The city view shows the streets and lets the user choose two road points.
-- The layers “Rainfall” and “Traffic estimates” are marked “Not available yet”. The backend does not send this data for the city.
-- The amber marks on the timeline cover only the hours that were opened so far, because every comparison takes 2 to 3 seconds.
+- Rainfall is marked “Not available yet”, and so is traffic for the whole city. The backend does not send this data.
+- Climate and traffic estimates appear only for the streets of the compared routes. Traffic is a typical volume from the mobility model, not a measurement from the storm. The flood score is not a probability.
+- The backend compares one hour at a time. The tab “Replay trend” and the amber marks on the timeline therefore start with the hours that were opened. **Compare all hours** loads the rest in about two minutes.
+- For the same reason, the tab “Evidence” counts the reports with one small request per hour.
 - Research & Evaluation is not connected. The backend has no address for evaluation results.
 - The 2024 scenario is not available in the frontend.
 - Street names and buildings on the map need an internet connection.
