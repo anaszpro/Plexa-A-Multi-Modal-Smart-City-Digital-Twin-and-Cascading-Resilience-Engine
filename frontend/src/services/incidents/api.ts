@@ -22,6 +22,23 @@ export function fetchIncidents(
   });
 }
 
+/** How many reports were known at this moment of a scenario. */
+export async function fetchReportCount(
+  scenarioId: string,
+  asOfUtc: string,
+  signal?: AbortSignal,
+) {
+  const { pagination } = await requestJson(
+    "/incidents",
+    apiIncidentPageSchema,
+    {
+      query: { scenario: scenarioId, as_of_utc: asOfUtc, limit: 1, offset: 0 },
+      signal,
+    },
+  );
+  return pagination.total;
+}
+
 /** One report by its ID, or null if it was not known at this moment. */
 export async function fetchIncident(
   scenarioId: string,
