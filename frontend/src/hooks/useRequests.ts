@@ -1,9 +1,9 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { describeFailure } from "@/services/api-client";
 
-// A short wait before asking. Dragging the time slider over 20 hours then sends
-// one request for the last hour instead of 20.
-const WAIT_BEFORE_REQUEST_MS = 200;
+// A short wait after the user changes something. Dragging the time slider over 20 hours
+// then sends one request for the last hour instead of 20.
+const WAIT_AFTER_CHANGE_MS = 200;
 
 export interface PlannedRequest<Answer> {
   /** Requests with the same key ask for the same thing. */
@@ -30,6 +30,8 @@ interface FailedRequest {
 export function useRequests<Answer>(requests: PlannedRequest<Answer>[]) {
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [failure, setFailure] = useState<FailedRequest | null>(null);
+  // After an answer, the next request in the line follows at once.
+  const waitRef = useRef(WAIT_AFTER_CHANGE_MS);
 
   const next = requests.find(({ key }) => !(key in answers));
   const keyToLoad = next && next.key !== failure?.key ? next.key : null;
@@ -41,6 +43,7 @@ export function useRequests<Answer>(requests: PlannedRequest<Answer>[]) {
     try {
       const answer = await load(signal);
       if (signal.aborted) return;
+      waitRef.current = 0;
       setAnswers((current) => ({ ...current, [key]: answer }));
     } catch (reason) {
       if (signal.aborted) return;
@@ -49,12 +52,12 @@ export function useRequests<Answer>(requests: PlannedRequest<Answer>[]) {
   });
 
   useEffect(() => {
+    const wait = waitRef.current;
+    waitRef.current = WAIT_AFTER_CHANGE_MS;
     if (keyToLoad === null) return;
+
     const controller = new AbortController();
-    const timer = setTimeout(
-      () => loadNext(controller.signal),
-      WAIT_BEFORE_REQUEST_MS,
-    );
+    const timer = setTimeout(() => loadNext(controller.signal), wait);
 
     return () => {
       clearTimeout(timer);
