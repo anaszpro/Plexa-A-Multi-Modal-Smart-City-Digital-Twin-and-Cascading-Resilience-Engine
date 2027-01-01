@@ -38,6 +38,7 @@
   --color-warning: #d97736;
   --color-warning-text: #8c542c;
   --color-warning-surface: #fdf0e1;
+  --color-warning-band: #f8e3cd; /* hours with a warning in a chart */
   --color-error: #9f241d;
   --color-error-surface: #fbeceb;
 
@@ -47,6 +48,15 @@
   --color-map-other: #899a91;
   --color-route-shortest: #d97736;
   --color-route-recommended: var(--color-teal);
+
+  /*
+   * The parts of the modeled cost, in the order of the bars. They were checked with a
+   * simulation of colour blindness: parts that can touch stay easy to tell apart.
+   */
+  --color-cost-distance: #a6b8ae;
+  --color-cost-traffic: #1b6f9c;
+  --color-cost-missing: #9f85d4;
+  --color-cost-warning: var(--color-warning);
 
   /* The drawn city below the data, see components/maps/BaseMap.tsx */
   --color-map-water: #d8e6e4;

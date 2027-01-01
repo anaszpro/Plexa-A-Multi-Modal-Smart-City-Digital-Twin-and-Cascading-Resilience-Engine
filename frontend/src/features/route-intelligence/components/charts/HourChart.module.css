@@ -1,0 +1,41 @@
+.plot {
+  position: relative;
+  border-radius: 4px;
+}
+
+.plot:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The slider covers the drawing and cannot be seen. */
+.plot input {
+  position: absolute;
+  inset-block: 0;
+  width: auto;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* A narrow handle, so that a click chooses the hour right under the pointer. */
+.plot input::-webkit-slider-thumb {
+  width: 1px;
+  appearance: none;
+}
+
+.plot input::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

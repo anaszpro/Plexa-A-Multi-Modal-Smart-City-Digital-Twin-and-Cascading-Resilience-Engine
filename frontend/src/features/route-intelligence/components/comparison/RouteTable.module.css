@@ -1,0 +1,53 @@
+/*
+ * Fixed columns, so that the numbers of two tables stand exactly below each other.
+ * Their widths are in em, because the text is a little larger on phones.
+ */
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: 3px 0;
+  border-bottom: 1px solid #e6ebe4;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table thead th {
+  width: 4.4em;
+  color: var(--color-warning-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.table thead th:last-child {
+  width: 7.8em;
+  color: var(--color-teal-dark);
+}
+
+.table tbody th {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.table tbody td {
+  font-weight: var(--weight-semibold);
+}
+
+.table small {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.table i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+}

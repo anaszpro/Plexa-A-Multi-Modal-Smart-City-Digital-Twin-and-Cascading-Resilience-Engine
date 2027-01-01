@@ -1,0 +1,34 @@
+.result {
+  padding: 11px 14px 12px;
+  border-radius: 11px;
+  background: linear-gradient(
+    130deg,
+    var(--color-forest),
+    var(--color-forest-light)
+  );
+  color: var(--color-on-dark-soft);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.label {
+  color: #b6d8cc;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.figure {
+  margin: 2px 0 3px;
+  color: var(--color-on-dark);
+  font-size: 2.4375rem; /* 39px */
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.headline {
+  color: var(--color-on-dark);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
