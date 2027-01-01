@@ -36,7 +36,7 @@ const LAYER_OPTIONS: LayerOption[] = [
     needsScenario: true,
   },
   { label: "Rainfall", color: "var(--color-map-other)" },
-  { label: "Traffic estimates", color: "var(--color-map-other)" },
+  { label: "Citywide traffic", color: "var(--color-map-other)" },
 ];
 
 interface LayerPanelProps {

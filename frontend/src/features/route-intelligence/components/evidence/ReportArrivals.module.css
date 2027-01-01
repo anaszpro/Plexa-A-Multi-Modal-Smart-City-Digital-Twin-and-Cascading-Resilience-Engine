@@ -1,0 +1,41 @@
+.arrivals {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.arrivals h4 {
+  color: var(--color-forest);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 62px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bars i {
+  flex: 1;
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+  background: #7fb5a3;
+}
+
+/* Hours that the replay has not reached yet */
+.bars i[data-later="true"] {
+  background: #d3e3da;
+}
+
+.bars i[data-shown="true"] {
+  background: var(--color-forest);
+}
+
+/* Not counted yet. An hour without new reports keeps a thin line. */
+.bars i[data-unknown="true"] {
+  visibility: hidden;
+}

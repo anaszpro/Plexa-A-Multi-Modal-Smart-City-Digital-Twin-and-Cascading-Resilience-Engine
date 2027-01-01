@@ -20,10 +20,12 @@ export interface RouteEndpoint extends RoadPoint {
 /** A prepared route for demonstrations. The backend calculates it like any other route. */
 export interface ExampleRoute {
   name: string;
+  /** What this example shows, in one short sentence. */
+  purpose: string;
   origin: RouteEndpoint;
   destination: RouteEndpoint;
-  /** The first hour with a road warning on this route. */
-  warningHour: number;
+  /** The first hour with a road warning on this route, if there is one. */
+  warningHour: number | null;
 }
 
 export interface Scenario {
@@ -36,8 +38,51 @@ export interface Scenario {
   kind: string;
   href: Route;
   replay: Replay;
-  example: ExampleRoute;
+  /** The first one is shown when the scenario opens. */
+  examples: ExampleRoute[];
 }
+
+/** Unverified flooding reports arrive, and the backend recommends a way around them. */
+const churchAvenue: ExampleRoute = {
+  name: "Church Avenue",
+  purpose: "Flooding reports arrive at hour 23.",
+  origin: {
+    node_id: "0018022",
+    node_level: "M",
+    latitude: 40.644376,
+    longitude: -73.971798,
+    label: "East 8 Street",
+  },
+  destination: {
+    node_id: "9033797",
+    node_level: "M",
+    latitude: 40.648775,
+    longitude: -73.969985,
+    label: "Caton Avenue",
+  },
+  warningHour: 23,
+};
+
+/** No reports here. The traffic estimates decide between the main road and its side road. */
+const oceanParkway: ExampleRoute = {
+  name: "Ocean Parkway",
+  purpose: "Traffic estimates decide this route.",
+  origin: {
+    node_id: "0087862",
+    node_level: "M",
+    latitude: 40.602441,
+    longitude: -73.966633,
+    label: "Avenue S",
+  },
+  destination: {
+    node_id: "0016623",
+    node_level: "M",
+    latitude: 40.600085,
+    longitude: -73.965904,
+    label: "Avenue T",
+  },
+  warningHour: null,
+};
 
 const hurricaneIda: Scenario = {
   id: "ida",
@@ -53,24 +98,7 @@ const hurricaneIda: Scenario = {
     openingHour: 23,
     timeZone: "America/New_York",
   },
-  example: {
-    name: "Church Avenue, Brooklyn",
-    origin: {
-      node_id: "0018022",
-      node_level: "M",
-      latitude: 40.644376,
-      longitude: -73.971798,
-      label: "East 8 Street",
-    },
-    destination: {
-      node_id: "9033797",
-      node_level: "M",
-      latitude: 40.648775,
-      longitude: -73.969985,
-      label: "Caton Avenue",
-    },
-    warningHour: 23,
-  },
+  examples: [churchAvenue, oceanParkway],
 };
 
 /** Scenarios a user can open. PLEXA is the product; a scenario is one demonstration of it. */

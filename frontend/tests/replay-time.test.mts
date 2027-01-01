@@ -11,7 +11,7 @@ import {
   findScenario,
 } from "@/features/scenarios/scenarios";
 
-const { replay, example } = FEATURED_SCENARIO;
+const { replay, examples } = FEATURED_SCENARIO;
 
 /** Some Node versions put a narrow space before "PM". */
 const withPlainSpaces = (text: string) => text.replace(/\s/g, " ");
@@ -42,14 +42,24 @@ describe("the hours of the Ida replay", () => {
   });
 });
 
-describe("the prepared example", () => {
-  it("has an hour before and after its first warning", () => {
-    assert.ok(example.warningHour > 1);
-    assert.ok(example.warningHour < replay.hours);
+describe("the prepared examples", () => {
+  it("have an hour before and after their first warning, if there is one", () => {
+    for (const { warningHour } of examples) {
+      if (warningHour === null) continue;
+      assert.ok(warningHour > 1);
+      assert.ok(warningHour < replay.hours);
+    }
   });
 
-  it("starts and ends at different road points", () => {
-    assert.notEqual(example.origin.node_id, example.destination.node_id);
+  it("start and end at different road points", () => {
+    for (const { origin, destination } of examples) {
+      assert.notEqual(origin.node_id, destination.node_id);
+    }
+  });
+
+  it("have different names, because the route planner lists them by name", () => {
+    const names = examples.map(({ name }) => name);
+    assert.equal(new Set(names).size, names.length);
   });
 });
 

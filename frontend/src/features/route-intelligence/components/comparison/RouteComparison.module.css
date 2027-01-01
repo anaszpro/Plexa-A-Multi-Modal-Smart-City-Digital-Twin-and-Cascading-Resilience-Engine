@@ -1,0 +1,71 @@
+.comparison {
+  display: grid;
+  gap: 12px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.comparison h3 {
+  color: var(--color-forest);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.comparison strong {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+
+.link,
+.reason button {
+  justify-self: start;
+  min-height: 24px;
+  color: var(--color-teal-dark);
+  font-weight: var(--weight-bold);
+}
+
+.link:hover,
+.reason button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reason {
+  padding: 9px 11px;
+  border-left: 3px solid var(--color-teal);
+  border-radius: 7px;
+  background: var(--color-success-surface);
+  color: #355d50;
+  font-size: var(--text-sm);
+}
+
+.reason.warning {
+  border-left-color: var(--color-warning);
+  background: var(--color-warning-surface);
+  color: var(--color-warning-text);
+}
+
+.reason.warning button {
+  color: inherit;
+}
+
+.note {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (pointer: coarse) {
+  .link,
+  .reason button {
+    min-height: 36px;
+  }
+}

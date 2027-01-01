@@ -1,8 +1,10 @@
 /*
  * The map fills the whole workspace. Everything else lies on top of it in a grid:
  *
- *   tools | planner | free area with the status | analysis panel
- *   tools | legend  | timeline                  | analysis panel
+ *   tools | left   | free area with the status | analysis panel
+ *   tools | legend | timeline                  | analysis panel
+ *
+ * The left column holds the route planner and the card "Climate & mobility".
  */
 .workspace {
   --gap: 13px;
@@ -11,8 +13,8 @@
 
   display: grid;
   grid-template:
-    "tools planner free     panel" minmax(0, 1fr)
-    "tools legend  timeline panel" auto
+    "tools left   free     panel" minmax(0, 1fr)
+    "tools legend timeline panel" auto
     / 46px 258px minmax(0, 1fr) 302px;
   gap: var(--gap);
   height: calc(100dvh - var(--header-height));
@@ -36,7 +38,9 @@
 }
 
 .tools,
+.left,
 .planner,
+.signals,
 .legend,
 .timeline,
 .panel {
@@ -49,14 +53,24 @@
   align-self: start;
 }
 
-/* Long content scrolls inside of its panel. */
-.planner {
-  grid-area: planner;
+.left {
+  display: flex;
+  flex-direction: column;
+  grid-area: left;
   align-self: start;
+  gap: var(--gap);
   max-height: 100%;
-  overflow-y: auto;
-  border-radius: var(--radius-panel);
-  scrollbar-width: thin;
+}
+
+.planner {
+  flex: none;
+}
+
+/* On low screens this card gets the space that is left, and its content scrolls. */
+.signals {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .legend {
@@ -100,7 +114,7 @@
 
 .popup {
   z-index: var(--layer-popup);
-  grid-area: planner;
+  grid-area: left;
   align-self: start;
   width: 220px;
 }
@@ -131,13 +145,13 @@
   }
 }
 
-/* Tablets: the analysis panel moves below the map. */
+/* Tablets: both panels with the results move below the map. */
 @media (max-width: 1000px) {
   .workspace {
     grid-template:
-      "tools planner free" minmax(470px, auto)
-      "tools legend  timeline" auto
-      "panel panel   panel" auto
+      "tools   left    free" minmax(470px, auto)
+      "tools   legend  timeline" auto
+      "signals signals panel" auto
       / 42px 232px minmax(0, 1fr);
     height: auto;
     padding-bottom: var(--edge);
@@ -148,9 +162,30 @@
     grid-row: 1 / 3;
   }
 
+  /* The two cards of the left column take their own places in the grid. */
+  .left {
+    display: contents;
+  }
+
+  .planner {
+    grid-area: left;
+    align-self: start;
+  }
+
+  .signals {
+    grid-area: signals;
+    align-self: start;
+    margin-top: var(--map-footer);
+  }
+
   .panel {
     max-height: none;
     margin-top: var(--map-footer);
+  }
+
+  /* The city overview has no estimates, so the panel takes the whole width. */
+  .workspace:not(:has(.signals)) .panel {
+    grid-column: 1 / -1;
   }
 }
 
@@ -164,16 +199,17 @@
     grid-template:
       "tools    free" minmax(330px, auto)
       "timeline timeline" auto
-      "planner  planner" auto
+      "left     left" auto
+      "signals  signals" auto
       "panel    panel" auto
       / 38px minmax(0, 1fr);
   }
 
   .planner {
-    max-height: none;
     margin-top: var(--map-footer);
   }
 
+  .signals,
   .panel {
     margin-top: 0;
   }

@@ -9,12 +9,13 @@ export interface ReplayMoment {
   asOfUtc: string;
 }
 
-function createMoment(scenario: Scenario, hour: number): ReplayMoment {
-  return {
-    scenarioId: scenario.id,
-    hour,
-    asOfUtc: getHourStart(scenario.replay, hour),
-  };
+/** Every hour of a scenario, in order. */
+function createMoments({ id, replay }: Scenario): ReplayMoment[] {
+  return Array.from({ length: replay.hours }, (_, index) => ({
+    scenarioId: id,
+    hour: index + 1,
+    asOfUtc: getHourStart(replay, index + 1),
+  }));
 }
 
 /** Keeps the hour of a replay, and whether it is playing. */
@@ -28,13 +29,9 @@ export function useReplayClock(scenario: Scenario | null) {
     : 0;
   const isLastHour = scenario !== null && hour === scenario.replay.hours;
 
-  const moment = useMemo(
-    () => scenario && createMoment(scenario, hour),
-    [scenario, hour],
-  );
-  const nextMoment = useMemo(
-    () => (scenario && !isLastHour ? createMoment(scenario, hour + 1) : null),
-    [scenario, hour, isLastHour],
+  const moments = useMemo(
+    () => (scenario ? createMoments(scenario) : []),
+    [scenario],
   );
 
   function showHour(nextHour: number) {
@@ -48,9 +45,7 @@ export function useReplayClock(scenario: Scenario | null) {
 
   return {
     hour,
-    moment,
-    /** The hour after this one. Its data is loaded ahead, so the next step is instant. */
-    nextMoment,
+    moments,
     playing: playing && !isLastHour,
 
     /** The user picks an hour. This also pauses the replay. */
