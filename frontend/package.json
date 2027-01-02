@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --import ./tests/setup.mjs --test \"tests/**/*.test.mts\""
   },
   "dependencies": {
     "leaflet": "1.9.4",

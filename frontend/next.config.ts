@@ -3,13 +3,26 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  typedRoutes: true,
   turbopack: {
     rules: {
-      "*.css": {
+      // Only globals.css imports Tailwind. Matching every .css file here would
+      // also catch the *.module.css files and remove their class names.
+      "globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      // The replay moved into Route Intelligence. Old links keep working.
+      {
+        source: "/ida",
+        destination: "/route-intelligence/ida",
+        permanent: false,
+      },
+    ];
   },
   async rewrites() {
     return [

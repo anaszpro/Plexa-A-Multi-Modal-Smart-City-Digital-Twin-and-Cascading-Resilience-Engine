@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import IncidentWorkspace from "@/components/incidents/IncidentWorkspace";
-import { loadSyntheticIncidentFixture } from "@/lib/incidents/load-fixture";
-import { loadSyntheticRouteFixture } from "@/lib/routes/load-fixture";
+import IncidentWorkspace from "@/features/integration-demo/IncidentWorkspace";
+import {
+  loadSyntheticIncidentFixture,
+  loadSyntheticRouteFixture,
+} from "@/features/integration-demo/load-fixtures";
 
 export const metadata: Metadata = {
-  title: "Synthetic Integration Demo | PLEXA",
+  title: "Synthetic Integration Demo",
 };
 
 export default function IntegrationDemoPage() {
@@ -72,24 +74,7 @@ export default function IntegrationDemoPage() {
 
   return (
     <div className="dashboard">
-      <a className="skip-link" href="#main-content">
-        Skip to dashboard
-      </a>
-
-      <header className="dashboard-header">
-        <div>
-          <p className="brand">PLEXA</p>
-          <p className="brand-description">
-            Emergency response dashboard
-          </p>
-        </div>
-
-        <span className="prototype-label">
-          Synthetic integration demo
-        </span>
-      </header>
-
-      <main id="main-content" className="dashboard-workspace">
+      <div className="dashboard-workspace">
         <IncidentWorkspace
           fixture={fixture}
           routeResponse={routeResponse}
@@ -108,7 +93,7 @@ export default function IntegrationDemoPage() {
 
           <time dateTime={fixture.as_of_utc}>{scenarioTime}</time>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

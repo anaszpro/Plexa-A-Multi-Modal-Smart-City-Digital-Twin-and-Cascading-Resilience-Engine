@@ -1,0 +1,27 @@
+.mark {
+  --tile: 12px;
+
+  display: grid;
+  flex: none;
+  grid-template-columns: var(--tile) var(--tile);
+  gap: 3px;
+  transform: rotate(-10deg);
+}
+
+.mark i {
+  height: var(--tile);
+  border-radius: 3px;
+  background: #9bcead;
+}
+
+.mark i:nth-child(2) {
+  background: #46b4a3;
+}
+
+.mark i:nth-child(3) {
+  background: #d9af78;
+}
+
+.mark i:nth-child(4) {
+  background: #5fa393;
+}

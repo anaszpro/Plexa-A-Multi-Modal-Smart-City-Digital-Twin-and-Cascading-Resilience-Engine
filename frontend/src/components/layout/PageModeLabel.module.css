@@ -1,0 +1,25 @@
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.place {
+  color: #e1ece5;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+  .place {
+    display: none;
+  }
+}
+
+/* Between phone and tablet there is no room beside the links; the page title says the same. */
+@media (min-width: 601px) and (max-width: 760px) {
+  .mode {
+    display: none;
+  }
+}

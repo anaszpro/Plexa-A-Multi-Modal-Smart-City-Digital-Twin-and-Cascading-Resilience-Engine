@@ -1,0 +1,45 @@
+.header {
+  --focus-ring: var(--focus-ring-on-dark);
+
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  min-height: var(--header-height);
+  padding: 0 24px;
+  background: var(--color-forest);
+  box-shadow: var(--shadow-header);
+  color: var(--color-on-dark);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 23px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+  .header {
+    gap: 14px;
+    padding: 0 16px;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+}
+
+/* On a phone the navigation takes its own row. */
+@media (max-width: 600px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 10px 14px 8px;
+  }
+}

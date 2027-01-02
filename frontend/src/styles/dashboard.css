@@ -1,0 +1,929 @@
+/*
+ * Styles for the Ida replay and the integration demo, kept from the first version.
+ * They move next to their components when the Route Intelligence design is final.
+ * The short names below point at the design tokens, so colours match every other page.
+ */
+
+:root {
+  --background: var(--color-page);
+  --surface: var(--color-surface);
+  --foreground: var(--color-text);
+  --muted: var(--color-text-muted);
+  --border: var(--color-border);
+  --accent: var(--color-teal-dark);
+}
+
+.dashboard h1,
+.dashboard h2,
+.ida-dashboard h1,
+.ida-dashboard h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Dashboard structure */
+
+.dashboard {
+  min-height: calc(100dvh - var(--header-height));
+  line-height: 1.6;
+}
+
+.dashboard-workspace {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
+  grid-template-rows: minmax(560px, 1fr) auto;
+  gap: 16px;
+  min-height: calc(100dvh - var(--header-height));
+  padding: 20px;
+}
+
+.dashboard-workspace > * {
+  min-width: 0;
+}
+
+.dashboard-panel,
+.map-panel,
+.timeline-panel {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.dashboard-panel {
+  padding: 20px;
+}
+
+.dashboard-panel p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.empty-state {
+  font-size: 14px;
+}
+
+/* Incident panel and filters */
+
+.incidents-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.incident-feed {
+  min-width: 0;
+}
+
+.incident-filters {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.incident-results {
+  min-height: 0;
+}
+
+/* Shared form fields */
+
+.planner-field {
+  display: grid;
+  gap: 6px;
+}
+
+.planner-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.planner-field input,
+.incident-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.planner-field input::placeholder {
+  color: var(--muted);
+}
+
+/* Incident list */
+
+.incident-list {
+  display: grid;
+  gap: 10px;
+  max-height: 480px;
+  margin: 20px 0 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.incident-item {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.incident-item:hover {
+  background: var(--color-page);
+}
+
+.incident-item[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--color-surface-tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.incident-title {
+  font-weight: 600;
+}
+
+.incident-description,
+.incident-location {
+  font-size: 13px;
+}
+
+.incident-classification,
+.incident-time {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.incident-location-warning {
+  color: var(--color-warning-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Response planner */
+
+.planner-disclosure {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.planner-disclosure > summary {
+  padding: 10px 4px;
+  color: var(--foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.planner-content {
+  padding-top: 16px;
+}
+
+.response-panel section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.response-panel > section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.planner-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.response-panel .field-help {
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.planner-submit {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+}
+
+.planner-submit:disabled {
+  border-color: var(--border);
+  background: var(--color-page);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* City map */
+
+.map-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.map-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.map-placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 400px;
+  padding: 32px;
+  background: var(--color-surface-tint);
+  text-align: center;
+}
+
+.map-placeholder p {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.map-placeholder span {
+  max-width: 300px;
+  color: var(--muted);
+}
+
+.city-map {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+  z-index: 0;
+  font-family: inherit;
+}
+
+.incident-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.incident-map-toolbar span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.incident-map-toolbar button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.incident-map-toolbar button:hover:not(:disabled) {
+  background: var(--color-surface-tint);
+}
+
+.incident-map-toolbar button:disabled {
+  border-color: var(--border);
+  background: var(--color-page);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.incident-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.incident-map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.incident-map-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.incident-map-swatch.flood {
+  background: var(--color-map-flood);
+}
+
+.incident-map-swatch.blockage {
+  background: var(--color-map-blockage);
+}
+
+.incident-map-swatch.skipped {
+  background: var(--color-map-other);
+}
+
+/* Selected report details */
+
+.incident-details {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+.incident-details h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.incident-details dl {
+  margin: 24px 0 0;
+}
+
+.incident-details dt {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.incident-details dd {
+  margin: 4px 0 0;
+}
+
+.incident-interpretation {
+  padding: 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--color-surface-tint);
+  font-size: 13px;
+}
+
+.incident-evidence {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.incident-evidence > summary {
+  padding: 14px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.incident-evidence[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.incident-evidence dl {
+  margin-top: 16px;
+}
+
+.incident-evidence h4 {
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.incident-evidence ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.incident-evidence li {
+  margin-top: 6px;
+}
+
+/* Scenario snapshot */
+
+.timeline-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.timeline-panel p,
+.timeline-panel > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Desktop panel scrolling */
+
+@media (min-width: 1200px) and (min-height: 650px) {
+  .dashboard {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - var(--header-height));
+    min-height: 0;
+  }
+
+  .dashboard-workspace {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .dashboard-workspace > * {
+    min-height: 0;
+  }
+
+  .incidents-panel {
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .incident-feed {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .incident-feed > * {
+    flex-shrink: 0;
+  }
+
+  .incident-results {
+    flex: none;
+    margin-top: 16px;
+    overflow: visible;
+  }
+
+  .incident-results > .incident-list {
+    max-height: none;
+    margin-top: 0;
+    overflow: visible;
+  }
+
+  .planner-disclosure {
+    flex-shrink: 0;
+    max-height: 55%;
+    overflow-y: auto;
+  }
+
+  .details-panel {
+    overflow-y: auto;
+  }
+
+  .map-heading,
+  .incident-map-toolbar,
+  .incident-map-legend {
+    flex-shrink: 0;
+  }
+
+  .dashboard-workspace .map-panel .city-map {
+    min-height: 0;
+  }
+}
+
+/* Tablet layout */
+
+@media (max-width: 1199px) {
+  .dashboard-workspace {
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .details-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile layout */
+
+@media (max-width: 767px) {
+  .dashboard-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .dashboard-panel {
+    padding: 16px;
+  }
+
+  .map-placeholder {
+    min-height: 360px;
+    padding: 24px;
+  }
+
+  .city-map {
+    min-height: 360px;
+  }
+
+  .incident-list {
+    max-height: 360px;
+  }
+}
+
+/* Route comparison */
+
+.route-comparison > h2 {
+  margin-bottom: 8px;
+}
+
+.route-comparison > p {
+  font-size: 13px;
+}
+
+.route-alternatives {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.route-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--color-route-shortest);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.route-card--recommended {
+  border-left-color: var(--color-route-recommended);
+}
+
+.route-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.route-card dl {
+  margin: 12px 0 0;
+}
+
+.route-card dt {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.route-card dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.route-penalties {
+  margin-top: 14px;
+}
+
+.route-penalties > summary {
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.route-warnings {
+  margin-top: 14px;
+}
+
+.route-warnings h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.route-warnings ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route-warnings button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.route-warnings button:hover {
+  background: var(--color-surface-tint);
+}
+
+.route-comparison > .field-help {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Route map controls */
+
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.route-map-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 0;
+  border-top: 4px solid;
+}
+
+.route-map-swatch--shortest {
+  border-color: var(--color-route-shortest);
+  border-top-style: dashed;
+}
+
+.route-map-swatch--recommended {
+  border-color: var(--color-route-recommended);
+}
+
+.map-route-status {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Ida replay */
+
+.ida-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1520px;
+  margin-inline: auto;
+  padding: clamp(12px, 2vw, 28px);
+  line-height: 1.6;
+}
+
+.ida-dashboard > h1 {
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+}
+
+.ida-replay-panel {
+  justify-content: flex-start;
+  gap: 10px 16px;
+  padding: 14px;
+}
+
+.ida-replay-hour {
+  color: var(--foreground);
+}
+
+.ida-replay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ida-replay-panel input[type="range"] {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 360px;
+  min-height: 32px;
+  accent-color: var(--accent);
+}
+
+.ida-route-workspace,
+.ida-map-column,
+.ida-report-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ida-route-planner,
+.ida-incidents-panel,
+.ida-details-panel,
+.ida-map-column .route-comparison {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ida-route-planner > p,
+.ida-incidents-panel > p,
+.ida-details-panel > p,
+.ida-map-heading > p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.ida-dashboard [role="alert"] {
+  color: var(--color-error);
+}
+
+.ida-route-steps {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ida-route-steps button,
+.ida-replay-actions button,
+.ida-incidents-panel > button,
+.ida-road-options select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.ida-route-steps button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-weight: 600;
+}
+
+.ida-step-number {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  min-height: 24px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.ida-step-status {
+  margin: 4px 0 0 10px;
+  color: var(--color-teal-dark);
+  font-size: 13px;
+}
+
+.ida-route-steps button[data-next="true"]:not(:disabled),
+.ida-route-steps button[aria-pressed="true"],
+.ida-route-steps li:last-child button:not(:disabled),
+.ida-replay-actions button:nth-child(2):not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.ida-dashboard button:not(:disabled),
+.ida-road-options summary {
+  cursor: pointer;
+}
+
+.ida-dashboard button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ida-road-options {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.ida-road-options label {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.ida-road-options select {
+  width: 100%;
+}
+
+.ida-map-heading {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ida-map-column .city-map,
+.ida-map-column .map-placeholder {
+  min-height: clamp(310px, 48vh, 520px);
+}
+
+.ida-map-picking .city-map {
+  cursor: crosshair;
+}
+
+.ida-map-picking .leaflet-overlay-pane .leaflet-interactive {
+  pointer-events: none;
+}
+
+.ida-map-picking .city-map:focus-visible::after {
+  position: absolute;
+  z-index: 500;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff;
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ida-map-column .route-alternatives {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+
+.ida-map-column .route-comparison h2,
+.ida-details-panel > h2 {
+  scroll-margin-block-start: 16px;
+}
+
+.ida-incidents-panel .incident-list {
+  margin-top: 8px;
+}
+
+.ida-incidents-panel > button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .ida-replay-time,
+  .ida-replay-actions {
+    flex-basis: 100%;
+  }
+
+  .ida-replay-actions button {
+    flex: 1 1 auto;
+  }
+
+  .ida-replay-panel input[type="range"] {
+    max-width: none;
+  }
+}
+
+@media (min-width: 860px) {
+  .ida-route-workspace {
+    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  }
+
+  .ida-report-workspace {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

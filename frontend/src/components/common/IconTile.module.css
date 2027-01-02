@@ -1,0 +1,32 @@
+.tile {
+  display: grid;
+  flex: 0 0 var(--icon-tile);
+  place-items: center;
+  height: var(--icon-tile);
+  border: 1px solid;
+  border-radius: 7px;
+}
+
+.green {
+  border-color: #cfe1d3;
+  background: #e6f2e9;
+  color: #17725d;
+}
+
+.blue {
+  border-color: #d2e2eb;
+  background: #e9f2f6;
+  color: #376e8b;
+}
+
+.amber {
+  border-color: #ead8bb;
+  background: #fbf1e2;
+  color: #8a5c29;
+}
+
+.indigo {
+  border-color: #d8deeb;
+  background: #eef0f7;
+  color: #50669a;
+}

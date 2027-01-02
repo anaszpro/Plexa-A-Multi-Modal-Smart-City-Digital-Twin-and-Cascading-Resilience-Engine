@@ -1,0 +1,12 @@
+.card {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.highlighted {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-tint);
+}

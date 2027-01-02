@@ -1,0 +1,54 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.link {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  padding: 0 15px;
+  border-radius: 8px;
+  color: #c4d9d2;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transition: background-color var(--transition-fast);
+}
+
+.link:hover {
+  background: #ffffff21;
+  color: var(--color-on-dark);
+}
+
+/* aria-current marks the open page for screen readers, and the style follows it. */
+.link[aria-current="page"] {
+  background: #ffffff17;
+  box-shadow: inset 0 -2px #70c2ac;
+  color: var(--color-on-dark);
+}
+
+@media (max-width: 1000px) {
+  .link {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav {
+    order: 3;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .link {
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 6px;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal; /* long names wrap on very small phones */
+  }
+}

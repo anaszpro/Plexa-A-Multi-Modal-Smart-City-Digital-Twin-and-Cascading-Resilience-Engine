@@ -1,0 +1,37 @@
+.pill {
+  --dot-color: #74a990;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid #d3e1d4;
+  border-radius: var(--radius-pill);
+  background: #edf4ec;
+  color: #3d6556;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.pill::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color);
+  content: "";
+}
+
+.onDark {
+  --dot-color: #9bcfb6;
+
+  border-color: #ffffff27;
+  background: #ffffff12;
+  color: #e1ece5;
+  font-weight: 400;
+}
+
+.warning {
+  --dot-color: #f3ba7b;
+}
