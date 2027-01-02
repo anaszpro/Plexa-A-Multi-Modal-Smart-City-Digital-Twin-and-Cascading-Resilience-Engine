@@ -4,7 +4,7 @@ The web interface of PLEXA, a research prototype of a smart city digital twin an
 
 ## Run it
 
-You need Node.js 22.18 or newer (tested with 24.20).
+[SETUP.md](SETUP.md) explains everything from zero, for Windows and Mac, including the backend. This is the short version for the website alone. You need Node.js 22.18 or newer (tested with 24.20).
 
 ```powershell
 cd frontend
@@ -28,12 +28,14 @@ The Overview and the city map work on their own. Choosing road points and the Hu
 | `npm.cmd run dev` | Starts the app for development |
 | `npm.cmd run build`, then `npm.cmd run start` | Builds and runs the production version |
 | `npm.cmd test` | Runs the automated tests in `tests/` |
+| `npm.cmd run test:browser` | Builds the site and tests it in a real browser, see [Tests](#tests) |
+| `npm.cmd run test:demo` | Rehearses both examples with the real backend |
 | `npm.cmd run lint` | Looks for likely mistakes in the code |
 | `npm.cmd run typecheck` | Checks the types and every internal link |
 | `npm.cmd run format` | Formats the code with Prettier. `format:check` only reports |
 | `npm.cmd audit` | Lists known security problems in the packages |
 
-GitHub runs the same checks on every pull request that changes the frontend. The steps are in `.github/workflows/frontend.yml`, and the result appears at the bottom of the pull request.
+GitHub runs the same checks on every pull request that changes the frontend, and the browser tests in three browser engines. The steps are in `.github/workflows/frontend.yml`, and the result appears at the bottom of the pull request.
 
 ## Pages
 
@@ -63,7 +65,8 @@ src/
   services/        requests to the backend and checks on its answers
   styles/          design tokens and base styles
   types/           shared types
-tests/             automated tests
+tests/             tests of the rules, without a browser
+browser-tests/     tests of the finished site in a real browser
 ```
 
 ### The Overview, from top to bottom
@@ -177,7 +180,7 @@ The map is only a picture. The backend calculates routes on its own road network
 
 ## Backend
 
-The Ida replay uses the service in `backend/src/plexa/cascading/`. Its README explains how to start it. The Ida data files are private and not in Git.
+The Ida replay uses the service in `backend/src/plexa/cascading/`. [SETUP.md](SETUP.md#4-start-the-backend) explains how to start it. The Ida data files are private and not in Git.
 
 The backend needs about half a minute to start, and its first answer takes another 10 to 15 seconds. Open the replay once before a demonstration.
 
@@ -214,6 +217,24 @@ The backend needs about half a minute to start, and its first answer takes anoth
 | The PLEXA backend ran into a problem. | The backend answered with error 500 |
 | The PLEXA backend sent an answer this page cannot read. | The answer does not match the schema |
 | The connection to this website was lost. | The browser could not reach the website itself |
+
+## Tests
+
+There are two kinds. The tests in `tests/` check single rules in a few seconds, for example the 250 m limit. The tests in `browser-tests/` open the finished site in a real browser and use it like a person: they click, type, drag and read what is on the page.
+
+| File in `browser-tests/` | What it checks |
+| --- | --- |
+| `pages.spec.ts` | Every page opens. The menu and the buttons of the Overview lead to the right place |
+| `replay.spec.ts` | Both examples, moving through the hours, playing, reports, the cost chart, map layers |
+| `own-route.spec.ts` | Choosing two points on the map, with the mouse and with the keyboard alone |
+| `problems.spec.ts` | What the page says when the backend is off, slow or wrong, and how it recovers. Late answers never appear at another hour |
+| `screen-sizes.spec.ts` | Seven sizes from 320 to 1920 px. Nothing sticks out, no panel covers another one, no text is smaller than 11 px |
+| `accessibility.spec.ts` | Contrast, names and labels (with axe-core), keyboard use, less motion |
+| `demonstration.spec.ts` | Both examples with the real backend, and the results that the team approved |
+
+All of them except the last one work without the backend, because the Ida data is private and GitHub does not have it. `support/stand-in-backend.ts` answers in its place. The answers are made up in `support/made-up-answers.ts`, from the two example files of the contract between backend and frontend. Their numbers are small and round, so nobody can take them for results.
+
+`playwright.config.ts` holds the settings. On Windows the tests use the installed Edge. GitHub uses Chromium (the engine of Chrome, Edge and Opera), Firefox and WebKit (the engine of Safari). If a test fails there, the run offers a report with pictures for download.
 
 ## Known limitations
 
