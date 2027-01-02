@@ -101,7 +101,7 @@ It illustrates the planned architecture. It uses no live or modelled data.
 
 The Ida replay uses the service in `backend/src/plexa/cascading/`. Its README explains how to start it. The Ida data files are private and not in Git.
 
-Its first answer after a start takes about 10 seconds, so open the replay once before a demonstration.
+The backend needs about half a minute to start, and its first answer takes another 10 to 15 seconds. Open the replay once before a demonstration.
 
 ### How a page gets its data
 
@@ -110,8 +110,16 @@ Its first answer after a start takes about 10 seconds, so open the replay once b
 3. The browser only talks to this website, at `/api/v1/...`. `next.config.ts` passes the request on to the backend address in `.env.local`.
 4. If something fails, `api-client.ts` turns it into a message, and the page shows it.
 
+### How a page knows that the backend is ready
+
+1. The replay calls `useBackendReadiness("ida")`, a hook in `src/hooks/useBackendReadiness.ts`.
+2. The hook asks the health check of the backend whether the data for this scenario is ready. The requests are in `src/services/health/api.ts`.
+3. While the backend is off or still starting, the hook asks again every 3 seconds. After two minutes it stops, and the page shows **Try again**.
+4. Once the backend is ready, the checks stop and the page loads its data. It sends no other request before that.
+
 | Used for | Backend request | File |
 | --- | --- | --- |
+| Is the backend ready? | `GET /health` | `src/services/health/api.ts` |
 | Incident reports | `GET /api/v1/incidents` | `src/services/incidents/api.ts` |
 | Road points near a pin | `GET /api/v1/endpoint-candidates` | `src/services/routes/api.ts` |
 | Route comparison | `POST /api/v1/routes` | `src/services/routes/api.ts` |
@@ -119,6 +127,9 @@ Its first answer after a start takes about 10 seconds, so open the replay once b
 | Message on the page | What happened |
 | --- | --- |
 | The PLEXA backend is not running, or it is still starting. | Next.js could not reach the backend |
+| … Trying again… | The page is waiting for the backend and asks again by itself |
+| The PLEXA backend is running, but data for this scenario is missing: … | The backend did not find the data it names. Check the paths in its settings file |
+| The PLEXA backend is running, but it could not load the road network. | The backend found the files but could not use them. Its terminal shows the reason |
 | The PLEXA backend took too long to answer. | No answer within 25 seconds |
 | The PLEXA backend is running, but its data is not available. | The backend answered with error 503 |
 | The PLEXA backend did not accept the request. | The backend answered with another 4xx error |

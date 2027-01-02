@@ -37,7 +37,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       // The browser asks this website for /api/v1/..., and Next.js passes the
-      // request on to the same path at the backend.
+      // request on to the same path at the backend. Only the health check has
+      // a different path there, so it comes first.
+      {
+        source: "/api/v1/health",
+        destination: new URL("/health", backendUrl).href,
+      },
       {
         source: "/api/v1/:path*",
         destination: new URL("/api/v1/:path*", backendUrl).href,
