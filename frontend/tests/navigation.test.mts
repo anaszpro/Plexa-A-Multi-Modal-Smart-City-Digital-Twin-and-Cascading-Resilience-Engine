@@ -25,12 +25,16 @@ describe("main navigation", () => {
 
   it("highlights exactly one link on each page", () => {
     assert.deepEqual(highlightedLinks("/"), ["Overview"]);
-    assert.deepEqual(highlightedLinks("/route-intelligence"), ["Route Intelligence"]);
+    assert.deepEqual(highlightedLinks("/route-intelligence"), [
+      "Route Intelligence",
+    ]);
     assert.deepEqual(highlightedLinks("/research"), ["Research & Evaluation"]);
   });
 
   it("keeps Route Intelligence highlighted inside the Ida replay", () => {
-    assert.deepEqual(highlightedLinks(ROUTES.idaReplay), ["Route Intelligence"]);
+    assert.deepEqual(highlightedLinks(ROUTES.idaReplay), [
+      "Route Intelligence",
+    ]);
   });
 
   it("highlights nothing for an address that only looks similar", () => {
@@ -39,7 +43,10 @@ describe("main navigation", () => {
 
   it("has a page file and a header label for every address", () => {
     for (const route of Object.values(ROUTES)) {
-      const file = new URL(`../src/app${route === "/" ? "" : route}/page.tsx`, import.meta.url);
+      const file = new URL(
+        `../src/app${route === "/" ? "" : route}/page.tsx`,
+        import.meta.url,
+      );
       assert.ok(existsSync(file), `${route} has no page.tsx`);
       assert.ok(PAGE_MODES[route], `${route} has no header label`);
     }

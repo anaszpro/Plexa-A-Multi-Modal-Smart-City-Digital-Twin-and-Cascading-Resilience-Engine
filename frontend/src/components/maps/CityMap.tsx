@@ -60,10 +60,7 @@ function fitRoutes(map: LeafletMap, response: RouteResponse) {
     [response.destination.latitude, response.destination.longitude],
   ];
 
-  for (const route of [
-    response.routes.shortest,
-    response.routes.recommended,
-  ]) {
+  for (const route of [response.routes.shortest, response.routes.recommended]) {
     for (const feature of route.geometry.features) {
       for (const line of linesInGeometry(feature.geometry)) {
         for (const [longitude, latitude] of line) {
@@ -147,9 +144,10 @@ function RouteLayers({ response }: { response: RouteResponse }) {
           linesInGeometry(feature.geometry).map((line, lineIndex) => (
             <Polyline
               key={`${key}-${featureIndex}-${lineIndex}`}
-              positions={line.map(
-                ([longitude, latitude]): [number, number] => [latitude, longitude],
-              )}
+              positions={line.map(([longitude, latitude]): [number, number] => [
+                latitude,
+                longitude,
+              ])}
               pathOptions={{
                 color,
                 weight: 5,
@@ -162,7 +160,7 @@ function RouteLayers({ response }: { response: RouteResponse }) {
               </Tooltip>
             </Polyline>
           )),
-        )
+        ),
       )}
 
       <RouteEndpointMarker point={response.origin} label="Start" />
@@ -184,7 +182,8 @@ function MapPointPicker({
     },
     keydown(event) {
       const keyEvent = event.originalEvent;
-      if (keyEvent.key !== "Enter" || keyEvent.target !== map.getContainer()) return;
+      if (keyEvent.key !== "Enter" || keyEvent.target !== map.getContainer())
+        return;
       keyEvent.preventDefault();
       const center = map.getCenter();
       onMapPointSelect({ latitude: center.lat, longitude: center.lng });
@@ -224,20 +223,18 @@ export default function CityMap({
     (incident) =>
       incident.location.coordinate_status === "provided" &&
       incident.location.latitude !== null &&
-      incident.location.longitude !== null
+      incident.location.longitude !== null,
   );
 
   const selectedIncident = locatedIncidents.find(
-    (incident) => incident.incident_id === selectedIncidentId
+    (incident) => incident.incident_id === selectedIncidentId,
   );
 
   const selectedLatitude = selectedIncident?.location.latitude ?? null;
   const selectedLongitude = selectedIncident?.location.longitude ?? null;
 
   const canZoom =
-    map !== null &&
-    selectedLatitude !== null &&
-    selectedLongitude !== null;
+    map !== null && selectedLatitude !== null && selectedLongitude !== null;
 
   function zoomToSelectedReport() {
     if (
@@ -250,7 +247,7 @@ export default function CityMap({
 
     map.setView(
       [selectedLatitude, selectedLongitude],
-      Math.max(map.getZoom(), 15)
+      Math.max(map.getZoom(), 15),
     );
   }
 
@@ -302,7 +299,6 @@ export default function CityMap({
         scrollWheelZoom={false}
         className="city-map"
       >
-
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -320,8 +316,6 @@ export default function CityMap({
           <RouteEndpointMarker point={draftDestination} label="Destination" />
         )}
         {routeResponse && <RouteLayers response={routeResponse} />}
-
-
 
         {locatedIncidents.map((incident) => {
           const { latitude, longitude } = incident.location;

@@ -1,32 +1,21 @@
+import { requestJson } from "@/services/api-client";
 import {
   endpointCandidatesResponseSchema,
   routeRequestSchema,
   routeResponseSchema,
 } from "./schema";
 
-export async function fetchEndpointCandidates(
+/** The road points closest to a pin on the map, nearest first. */
+export function fetchEndpointCandidates(
   latitude: number,
   longitude: number,
   role: "origin" | "destination",
   signal?: AbortSignal,
 ) {
-  const params = new URLSearchParams({
-    latitude: String(latitude),
-    longitude: String(longitude),
-    role,
-    limit: "5",
+  return requestJson("/endpoint-candidates", endpointCandidatesResponseSchema, {
+    query: { latitude, longitude, role, limit: 5 },
+    signal,
   });
-
-  const response = await fetch(
-    `/api/ida/endpoint-candidates?${params}`,
-    { signal },
-  );
-
-  if (!response.ok) {
-    throw new Error(`Endpoint lookup failed (HTTP ${response.status}).`);
-  }
-
-  return endpointCandidatesResponseSchema.parse(await response.json());
 }
 
 interface IdaRouteInput {
@@ -41,27 +30,11 @@ interface IdaRouteInput {
   };
 }
 
+/** The shortest and the recommended route between two road points at a replay hour. */
 export async function fetchIdaRoute(
   request: IdaRouteInput,
   signal?: AbortSignal,
 ) {
-  const body = routeRequestSchema.parse({
-    scenario: "ida",
-    ...request,
-  });
-
-  const response = await fetch("/api/ida/routes", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Route comparison failed (HTTP ${response.status}).`);
-  }
-
-  return routeResponseSchema.parse(await response.json());
+  const body = routeRequestSchema.parse({ scenario: "ida", ...request });
+  return requestJson("/routes", routeResponseSchema, { body, signal });
 }

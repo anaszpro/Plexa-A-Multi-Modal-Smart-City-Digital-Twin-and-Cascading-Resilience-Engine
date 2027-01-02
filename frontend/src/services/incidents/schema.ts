@@ -2,30 +2,32 @@ import { z } from "zod";
 
 const utcTimestamp = z.iso.datetime();
 
-const locationSchema = z.object({
-  latitude: z.number().min(-90).max(90).nullable(),
-  longitude: z.number().min(-180).max(180).nullable(),
-  location_text: z.string().nullable(),
-  borough: z.string(),
-  coordinate_status: z.enum(["provided", "missing"]),
-}).superRefine((location, context) => {
-  const hasCoordinates =
-    location.latitude !== null && location.longitude !== null;
+const locationSchema = z
+  .object({
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
+    location_text: z.string().nullable(),
+    borough: z.string(),
+    coordinate_status: z.enum(["provided", "missing"]),
+  })
+  .superRefine((location, context) => {
+    const hasCoordinates =
+      location.latitude !== null && location.longitude !== null;
 
-  const hasNoCoordinates =
-    location.latitude === null && location.longitude === null;
+    const hasNoCoordinates =
+      location.latitude === null && location.longitude === null;
 
-  if (
-    (location.coordinate_status === "provided" && !hasCoordinates) ||
-    (location.coordinate_status === "missing" && !hasNoCoordinates)
-  ) {
-    context.addIssue({
-      code: "custom",
-      message: "Coordinate values do not match coordinate_status.",
-      path: ["coordinate_status"],
-    });
-  }
-});
+    if (
+      (location.coordinate_status === "provided" && !hasCoordinates) ||
+      (location.coordinate_status === "missing" && !hasNoCoordinates)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Coordinate values do not match coordinate_status.",
+        path: ["coordinate_status"],
+      });
+    }
+  });
 
 const timeSchema = z.object({
   created_raw: z.string().min(1),
@@ -43,7 +45,6 @@ const sourceSchema = z.object({
   kind: z.literal("historical"),
   native_request_id: z.string().min(1),
 });
-
 
 const ruleScoreSchema = z.object({
   kind: z.literal("rule_estimate"),
@@ -95,7 +96,6 @@ export const incidentSchema = z.object({
   road_association_status: z.literal("not_assessed"),
 });
 
-
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/);
 
 export const incidentFixtureSchema = z.object({
@@ -123,7 +123,7 @@ export const incidentFixtureSchema = z.object({
   }),
 
   lifecycle_basis: z.literal(
-    "initial_active_view_without_operator_clear_actions"
+    "initial_active_view_without_operator_clear_actions",
   ),
 
   capabilities: z.object({
@@ -145,9 +145,8 @@ export const incidentFixtureSchema = z.object({
   incidents: z.array(incidentSchema),
 });
 
-
-export const validatedIncidentFixtureSchema =
-  incidentFixtureSchema.superRefine((fixture, context) => {
+export const validatedIncidentFixtureSchema = incidentFixtureSchema.superRefine(
+  (fixture, context) => {
     const reports = fixture.incidents;
 
     if (fixture.selection.returned_reports !== reports.length) {
@@ -181,9 +180,7 @@ export const validatedIncidentFixtureSchema =
       seenIds.add(incident.incident_id);
 
       const createdTime = Date.parse(incident.time.created_utc_assumed);
-      const availableTime = Date.parse(
-        incident.time.availability_utc_assumed
-      );
+      const availableTime = Date.parse(incident.time.availability_utc_assumed);
 
       if (availableTime < createdTime) {
         context.addIssue({
@@ -201,4 +198,5 @@ export const validatedIncidentFixtureSchema =
         });
       }
     });
-  });
+  },
+);

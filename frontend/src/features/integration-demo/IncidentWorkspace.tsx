@@ -18,11 +18,11 @@ export default function IncidentWorkspace({
   fixture,
   routeResponse,
 }: IncidentWorkspaceProps) {
-  const [selectedIncidentId, setSelectedIncidentId] =
-    useState<string | null>(null);
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(
+    null,
+  );
   const [search, setSearch] = useState("");
-  const [classificationFilter, setClassificationFilter] =
-    useState("all");
+  const [classificationFilter, setClassificationFilter] = useState("all");
 
   const isSynthetic =
     "fixture_kind" in fixture && fixture.fixture_kind === "synthetic";
@@ -58,11 +58,11 @@ export default function IncidentWorkspace({
 
   const selectedIncident =
     filteredIncidents.find(
-      (incident) => incident.incident_id === selectedIncidentId
+      (incident) => incident.incident_id === selectedIncidentId,
     ) ?? null;
 
   const locatedReports = filteredIncidents.filter(
-    (incident) => incident.location.coordinate_status === "provided"
+    (incident) => incident.location.coordinate_status === "provided",
   ).length;
 
   function selectRouteWarning(incidentId: string) {
@@ -77,23 +77,20 @@ export default function IncidentWorkspace({
         className="dashboard-panel incidents-panel"
         aria-labelledby="incidents-heading"
       >
-        <section
-          className="incident-feed"
-          aria-labelledby="incidents-heading"
-        >
+        <section className="incident-feed" aria-labelledby="incidents-heading">
           <h1 id="incidents-heading">Incident reports</h1>
 
           <p>
             {isSynthetic ? (
               <>
-                Synthetic example with {reportCount} {reportNoun}.
-                {" "}For integration testing.
+                Synthetic example with {reportCount} {reportNoun}. For
+                integration testing.
               </>
             ) : (
               <>
                 Representative sample of {reportCount} {reportNoun} from{" "}
                 {fixture.selection.total_reports_at_clock.toLocaleString(
-                  "en-US"
+                  "en-US",
                 )}{" "}
                 available at this scenario time.
               </>
@@ -134,9 +131,7 @@ export default function IncidentWorkspace({
                 <option value="road_blockage">
                   Road-blockage-rule matches
                 </option>
-                <option value="skipped">
-                  Outside current safety rules
-                </option>
+                <option value="skipped">Outside current safety rules</option>
               </select>
             </div>
           </div>
@@ -147,8 +142,7 @@ export default function IncidentWorkspace({
             {" · "}
             {locatedReports} located
             {" · "}
-            {filteredIncidents.length - locatedReports} without map
-            locations.
+            {filteredIncidents.length - locatedReports} without map locations.
           </p>
 
           <div id="incident-results" className="incident-results">

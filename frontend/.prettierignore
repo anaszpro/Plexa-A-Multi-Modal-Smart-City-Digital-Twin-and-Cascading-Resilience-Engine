@@ -1,0 +1,11 @@
+# Written by tools
+.next
+next-env.d.ts
+package-lock.json
+
+# Pictures and example data
+public
+src/features/integration-demo/fixtures
+
+# Prettier stretches the tables, which makes them hard to read
+*.md

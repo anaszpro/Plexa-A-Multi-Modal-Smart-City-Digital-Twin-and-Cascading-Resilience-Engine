@@ -8,7 +8,11 @@ interface PageHeaderProps {
 }
 
 /** Page title, one-line description and an optional status label. One per page. */
-export default function PageHeader({ title, description, status }: PageHeaderProps) {
+export default function PageHeader({
+  title,
+  description,
+  status,
+}: PageHeaderProps) {
   return (
     <div className={styles.header}>
       <div>
