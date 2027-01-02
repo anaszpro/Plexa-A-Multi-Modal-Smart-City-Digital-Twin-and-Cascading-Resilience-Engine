@@ -1,0 +1,216 @@
+/*
+ * Leaflet builds most of the map itself. Its class names start with "leaflet-"
+ * and need :global(), because CSS Modules would change them otherwise.
+ * Leaflet also has its own styles, so the rules here name two classes to win over them.
+ */
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+.frame .map {
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-map-surroundings);
+  font-family: inherit;
+}
+
+/*
+ * OpenStreetMap becomes a pale grey print on the drawn city. Its street names and
+ * buildings help close up, and the colours of the design stay.
+ */
+.openStreetMap {
+  filter: grayscale(1) contrast(0.75) brightness(1.25);
+  mix-blend-mode: multiply;
+}
+
+/* Names on the map */
+
+.boroughName,
+.surroundingName {
+  pointer-events: none;
+}
+
+.boroughName span,
+.surroundingName span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.boroughName {
+  color: #36584e;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow:
+    0 0 3px #f1eee4,
+    0 0 3px #f1eee4,
+    0 0 3px #f1eee4;
+}
+
+.surroundingName {
+  color: #486a61;
+  font-size: 11px;
+  font-style: italic;
+}
+
+/* Pins and signs */
+
+.map .pin,
+.map .warning {
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+  line-height: 1;
+}
+
+.map .pin {
+  border-color: var(--color-surface);
+  background: var(--color-forest);
+  box-shadow: 0 1px 5px #153c3966;
+  color: var(--color-on-dark);
+}
+
+.map .warning {
+  border-color: var(--color-warning);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 5px #d9773640;
+  color: var(--color-warning-text);
+}
+
+/* One sign for a whole route, on the map of the city */
+
+.routeSign {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--color-teal);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 1px 5px #153c3966;
+  color: var(--color-teal-dark);
+  pointer-events: auto;
+}
+
+.routeSign svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+.routeSign > span {
+  position: absolute;
+  top: 27px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: #fffffff2;
+  box-shadow: 0 1px 4px #153c3933;
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.withWarning::after {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-warning);
+  content: "";
+}
+
+.map :global(.leaflet-tooltip) {
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+}
+
+/* Scale and sources, at the lower edge */
+
+.map :global(.leaflet-control-scale) {
+  margin: 0 0 6px 12px;
+}
+
+.map :global(.leaflet-control-scale-line) {
+  border-color: #6f8a80;
+  background: transparent;
+  color: #38594f;
+  font-size: var(--text-xs);
+  text-shadow: 0 1px 2px #ffffff;
+}
+
+.map :global(.leaflet-control-attribution) {
+  padding: 3px 10px;
+  background: #ffffffd9;
+  color: #45665a;
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.map :global(.leaflet-control-attribution a) {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* On phones the sources need the whole width. */
+@media (max-width: 600px) {
+  .map :global(.leaflet-control-scale) {
+    display: none;
+  }
+}
+
+/* While the user picks a road point */
+
+.picking .map {
+  cursor: crosshair;
+}
+
+/* Reports and routes do not catch the click then. */
+.picking .routeSign {
+  pointer-events: none;
+}
+
+.picking .map :global(.leaflet-interactive) {
+  cursor: crosshair;
+  pointer-events: none;
+}
+
+/* The crosshair for the keyboard: Enter picks the point in the middle of the map. */
+.picking .map:focus-visible::after {
+  position: absolute;
+  z-index: 700;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-surface);
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-map-surroundings);
+  color: var(--color-text-muted);
+}

@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  incidentSchema,
-  incidentFixtureSchema,
-} from "@/services/incidents/schema";
+import { incidentFixtureSchema, incidentSchema } from "./incident-schema";
 
 const syntheticLocationSchema = z
   .object({

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import RouteIntelligencePage from "@/features/route-intelligence/RouteIntelligencePage";
 
 export const metadata: Metadata = { title: "Route Intelligence" };
 
+/** The city view. The map and its panels come from layout.tsx. */
 export default function Page() {
-  return <RouteIntelligencePage />;
+  return <h1 className="sr-only">Route Intelligence</h1>;
 }

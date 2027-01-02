@@ -2,7 +2,7 @@
   --focus-ring: var(--focus-ring-on-dark);
 
   position: relative;
-  z-index: 10;
+  z-index: var(--layer-header);
   display: flex;
   align-items: center;
   gap: 35px;

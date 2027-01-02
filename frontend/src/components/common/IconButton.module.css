@@ -1,0 +1,32 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--color-forest);
+  transition: background-color var(--transition-fast);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-surface-tint);
+}
+
+.button:disabled {
+  opacity: 0.4;
+}
+
+.button[aria-pressed="true"],
+.button[aria-expanded="true"] {
+  background: #e3f1e7;
+  color: var(--color-teal-dark);
+}
+
+/* A finger needs a larger target than a mouse. */
+@media (pointer: coarse) {
+  .button {
+    width: 36px;
+    height: 36px;
+  }
+}

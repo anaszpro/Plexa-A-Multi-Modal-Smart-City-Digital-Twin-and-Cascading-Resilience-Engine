@@ -1,16 +1,16 @@
-import type { z } from "zod";
-import type {
-  incidentSchema,
-  validatedIncidentFixtureSchema,
-} from "@/services/incidents/schema";
-import type {
-  syntheticIncidentSchema,
-  syntheticIncidentFixtureSchema,
-} from "@/features/integration-demo/synthetic-schema";
+import type { ApiIncident } from "@/services/incidents/api-schema";
 
-export type Incident =
-  z.infer<typeof incidentSchema> | z.infer<typeof syntheticIncidentSchema>;
-
-export type IncidentFixture =
-  | z.infer<typeof validatedIncidentFixtureSchema>
-  | z.infer<typeof syntheticIncidentFixtureSchema>;
+/**
+ * A report as the map, the list and the details show it. Reports from the backend
+ * are historical. Only the test page at /integration-demo has made-up ones.
+ */
+export type Incident = Omit<
+  ApiIncident,
+  "source" | "road_association_status"
+> & {
+  source: Omit<ApiIncident["source"], "kind"> & {
+    kind: "historical" | "synthetic";
+  };
+  road_association_status:
+    ApiIncident["road_association_status"] | "not_assessed";
+};

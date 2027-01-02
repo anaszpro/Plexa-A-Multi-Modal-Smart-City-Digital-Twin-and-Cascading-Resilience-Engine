@@ -1,17 +1,19 @@
 import { requestJson } from "@/services/api-client";
 import { apiIncidentPageSchema } from "./api-schema";
 
-const REPORTS_PER_PAGE = 20;
+/** The backend sends at most 200 reports at once, the newest first. */
+export const REPORTS_PER_PAGE = 200;
 
-/** One page of the incident reports known at this replay hour. */
-export function fetchIdaIncidents(
+/** One page of the incident reports that were known at this moment of a scenario. */
+export function fetchIncidents(
+  scenarioId: string,
   asOfUtc: string,
   offset: number,
   signal?: AbortSignal,
 ) {
   return requestJson("/incidents", apiIncidentPageSchema, {
     query: {
-      scenario: "ida",
+      scenario: scenarioId,
       as_of_utc: asOfUtc,
       limit: REPORTS_PER_PAGE,
       offset,
@@ -20,15 +22,16 @@ export function fetchIdaIncidents(
   });
 }
 
-/** One report by its ID, or null if it is not known at this replay hour. */
-export async function fetchIdaIncident(
+/** One report by its ID, or null if it was not known at this moment. */
+export async function fetchIncident(
+  scenarioId: string,
   asOfUtc: string,
   incidentId: string,
   signal?: AbortSignal,
 ) {
   const page = await requestJson("/incidents", apiIncidentPageSchema, {
     query: {
-      scenario: "ida",
+      scenario: scenarioId,
       as_of_utc: asOfUtc,
       limit: 1,
       offset: 0,

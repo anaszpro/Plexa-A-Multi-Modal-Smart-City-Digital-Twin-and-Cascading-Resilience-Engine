@@ -1,0 +1,37 @@
+.toolbar {
+  display: grid;
+  gap: 9px;
+}
+
+.group {
+  overflow: hidden;
+  border: 1px solid #d4e0d6;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+}
+
+.group button {
+  width: 100%;
+  height: 42px;
+  border-radius: 0;
+}
+
+.group button + button {
+  border-top: 1px solid #e6ece4;
+}
+
+/* The group cuts off a normal focus ring, so it is drawn inside the button. */
+.group button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 1000px) {
+  .toolbar {
+    gap: 7px;
+  }
+
+  .group button {
+    height: 38px;
+  }
+}

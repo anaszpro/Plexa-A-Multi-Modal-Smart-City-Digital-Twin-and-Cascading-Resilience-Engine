@@ -42,11 +42,22 @@
   --color-error-surface: #fbeceb;
 
   /* Map data: the map lines, markers and legend all read these */
-  --color-map-flood: #2459b8;
-  --color-map-blockage: #b45309;
-  --color-map-other: #64748b;
-  --color-route-shortest: #475569;
-  --color-route-recommended: var(--color-teal-dark);
+  --color-map-flood: #367d9f;
+  --color-map-blockage: #d97736;
+  --color-map-other: #899a91;
+  --color-route-shortest: #d97736;
+  --color-route-recommended: var(--color-teal);
+
+  /* The drawn city below the data, see components/maps/BaseMap.tsx */
+  --color-map-water: #d8e6e4;
+  --color-map-land: #f0eee3;
+  --color-map-border: #becfc5;
+  --color-map-surroundings: #e6e9e1;
+  --color-map-surroundings-border: #ced7cd;
+  --color-map-street: #bac5b8;
+  --color-map-major-street: #9dad9c;
+  --color-map-highway: #869f90;
+  --color-map-road-edge: #fdfcf6;
 
   /* Keyboard focus. Dark areas override this with --focus-ring-on-dark. */
   --focus-ring: var(--color-teal);
@@ -87,11 +98,13 @@
   --radius-sm: 6px;
   --radius-md: 9px;
   --radius-lg: 12px;
+  --radius-panel: 14px; /* panels above the map */
   --radius-xl: 17px;
   --radius-pill: 999px;
   --shadow-card: 0 3px 9px #153c3908;
   --shadow-hero: 0 4px 16px #173f381d;
   --shadow-header: 0 2px 12px #123c3923;
+  --shadow-floating: 0 8px 26px #153c391a, 0 1px 4px #153c3912;
 
   /* Icons. The normal size, 17px, is set in PlatformIcon.tsx. */
   --icon-sm: 14px;
@@ -103,6 +116,11 @@
   --header-height: 68px;
   --control-height: 40px;
   --transition-fast: 150ms ease;
+
+  /* What lies above what */
+  --layer-panel: 1;
+  --layer-popup: 2;
+  --layer-header: 10;
 }
 
 /* Laptop screens are wide but not tall, so titles and spaces are smaller there. */

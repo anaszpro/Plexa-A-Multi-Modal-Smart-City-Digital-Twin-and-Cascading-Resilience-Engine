@@ -1,0 +1,65 @@
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+/* The browser skips drawing the rows that are far outside the visible part. */
+.list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 84px;
+}
+
+.list button {
+  display: flex;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.list button:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-tint);
+}
+
+/* A ring outside of the row would be cut off. */
+.list button:focus-visible {
+  outline-offset: -3px;
+}
+
+.list i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.list strong {
+  font-weight: var(--weight-bold);
+}
+
+.list small {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

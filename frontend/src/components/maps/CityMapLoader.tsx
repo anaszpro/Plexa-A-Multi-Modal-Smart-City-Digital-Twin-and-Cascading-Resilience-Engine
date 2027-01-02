@@ -3,13 +3,16 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { CityMapProps } from "./types";
+import styles from "./CityMap.module.css";
 
+// Leaflet only runs in a browser, so the server leaves the map out ("ssr: false").
+// Pages without a map do not download it at all.
 const CityMap = dynamic<CityMapProps>(() => import("./CityMap"), {
   ssr: false,
   loading: () => (
-    <div className="map-placeholder" role="status">
-      <p>Loading city map…</p>
-    </div>
+    <p className={styles.loading} role="status">
+      Loading the city map…
+    </p>
   ),
 });
 

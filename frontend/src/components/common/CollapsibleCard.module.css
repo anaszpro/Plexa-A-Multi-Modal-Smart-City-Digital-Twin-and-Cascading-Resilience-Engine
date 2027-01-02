@@ -1,0 +1,45 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 13px 12px 10px 15px;
+}
+
+.head h2 {
+  color: var(--color-forest);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.head p {
+  margin-top: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.head button[aria-expanded] {
+  background: #f2f6f1;
+}
+
+/* Long content scrolls inside the card, so the title stays in place. */
+.content {
+  min-height: 0;
+  padding: 2px 15px 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c4d5cb transparent;
+}
+
+.content[hidden] {
+  display: none;
+}

@@ -185,5 +185,8 @@ export const syntheticRouteFixtureSchema = z
     }
   });
 
+/** A point of the road network where a route can start or end. */
+export type RoadPoint = z.infer<typeof endpointSchema>;
 export type Route = z.infer<typeof routeSchema>;
 export type RouteResponse = z.infer<typeof routeResponseSchema>;
+export type FoundRoutes = Extract<RouteResponse, { route_found: true }>;

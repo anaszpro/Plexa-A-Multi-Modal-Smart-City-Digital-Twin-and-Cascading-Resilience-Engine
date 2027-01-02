@@ -1,0 +1,43 @@
+.evidence {
+  display: grid;
+  gap: 9px;
+  font-size: var(--text-sm);
+}
+
+.evidence h3 {
+  color: var(--color-forest);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+}
+
+/* The heading takes the focus for screen readers only. */
+.evidence h3:focus {
+  outline: none;
+}
+
+.evidence > p {
+  color: var(--color-text-muted);
+}
+
+.evidence > button:not(.back) {
+  justify-content: center;
+}
+
+.back {
+  justify-self: start;
+  min-height: 24px;
+  color: var(--color-teal-dark);
+  font-weight: var(--weight-bold);
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .back {
+    min-height: 36px;
+  }
+}
