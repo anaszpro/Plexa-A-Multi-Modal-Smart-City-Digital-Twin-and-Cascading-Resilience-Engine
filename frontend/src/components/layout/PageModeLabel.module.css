@@ -17,8 +17,8 @@
   }
 }
 
-/* Between phone and tablet there is no room beside the links; the page title says the same. */
-@media (min-width: 601px) and (max-width: 760px) {
+/* Up to an upright tablet there is no room beside the links; the page itself says the same. */
+@media (min-width: 601px) and (max-width: 840px) {
   .mode {
     display: none;
   }
