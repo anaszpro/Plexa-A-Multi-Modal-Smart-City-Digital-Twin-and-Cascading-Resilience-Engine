@@ -46,3 +46,37 @@ jobs:
       - run: npm run build
       - name: Look for known security problems
         run: npm audit --audit-level=high
+
+  # Opens the site in three real browsers and uses it. A stand-in with made-up answers
+  # takes the place of the backend, so this needs no private data.
+  browser-tests:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # If one browser fails, the other two still finish.
+      matrix:
+        browser: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Use the example settings
+        run: cp .env.example .env.local
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }}
+      - name: Keep the report with pictures of the failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests-${{ matrix.browser }}
+          path: frontend/playwright-report
+          retention-days: 14

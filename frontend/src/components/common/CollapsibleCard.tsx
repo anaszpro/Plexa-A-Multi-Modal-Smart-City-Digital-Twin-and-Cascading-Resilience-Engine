@@ -9,6 +9,8 @@ interface CollapsibleCardProps {
   subtitle?: string;
   open: boolean;
   onToggle: () => void;
+  /** For content without buttons or links: the keyboard can then reach and scroll it. */
+  textOnly?: boolean;
   children: ReactNode;
 }
 
@@ -18,6 +20,7 @@ export default function CollapsibleCard({
   subtitle,
   open,
   onToggle,
+  textOnly = false,
   children,
 }: CollapsibleCardProps) {
   const id = useId();
@@ -42,7 +45,12 @@ export default function CollapsibleCard({
           onClick={onToggle}
         />
       </div>
-      <div id={`${id}-content`} className={styles.content} hidden={!open}>
+      <div
+        id={`${id}-content`}
+        className={styles.content}
+        hidden={!open}
+        tabIndex={textOnly ? 0 : undefined}
+      >
         {children}
       </div>
     </Card>

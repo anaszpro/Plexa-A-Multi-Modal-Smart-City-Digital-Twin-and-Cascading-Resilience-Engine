@@ -13,7 +13,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --import ./tests/setup.mjs --test \"tests/**/*.test.mts\""
+    "test": "node --import ./tests/setup.mjs --test \"tests/**/*.test.mts\"",
+    "test:browser": "playwright test --project=chromium",
+    "test:demo": "playwright test --project=demonstration"
   },
   "dependencies": {
     "leaflet": "1.9.4",
@@ -24,6 +26,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "^4",
     "@types/leaflet": "1.9.15",
     "@types/node": "^20",
