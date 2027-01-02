@@ -17,13 +17,29 @@ async function expectAccessible(page: Page) {
   expect(found).toEqual([]);
 }
 
-for (const address of ["/", "/route-intelligence", "/research"]) {
+for (const address of ["/", "/route-intelligence"]) {
   test(`${address} follows the rules`, async ({ page }) => {
     await page.goto(address);
     await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
     await expectAccessible(page);
   });
 }
+
+test("the evaluation results follow the rules", async ({ page }) => {
+  await page.goto("/research");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("the page without evaluation results follows the rules", async ({
+  page,
+  backend,
+}) => {
+  backend.fail("/evaluations", 404);
+  await page.goto("/research");
+  await expect(page.getByRole("main")).toContainText("not connected yet");
+  await expectAccessible(page);
+});
 
 test("the tab “Comparison” follows the rules", async ({ page, replay }) => {
   await replay.open();

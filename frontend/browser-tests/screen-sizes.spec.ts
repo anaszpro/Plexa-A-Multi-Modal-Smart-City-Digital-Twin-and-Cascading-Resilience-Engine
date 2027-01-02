@@ -20,11 +20,17 @@ for (const [width, height] of SIZES) {
   test.describe(`${width} × ${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 1000 });
 
-    test("every page fits", async ({ page }) => {
-      for (const address of ["/", "/route-intelligence", "/research"]) {
+    test("the Overview and the city map fit", async ({ page }) => {
+      for (const address of ["/", "/route-intelligence"]) {
         await page.goto(address);
         await expectReadablePage(page);
       }
+    });
+
+    test("the evaluation results fit", async ({ page }) => {
+      await page.goto("/research");
+      await expect(page.getByRole("table")).toBeVisible();
+      await expectReadablePage(page);
     });
 
     test("the panels of the replay stand next to each other", async ({
@@ -59,7 +65,7 @@ for (const [width, height] of SIZES) {
   });
 }
 
-/** Nothing sticks out to the right, and no text is too small. */
+/** The page is not too wide, no text is too small, and no text leaves its panel. */
 async function expectReadablePage(page: Page) {
   const tooWide = () => {
     const { scrollWidth, clientWidth } = document.documentElement;
@@ -67,7 +73,7 @@ async function expectReadablePage(page: Page) {
   };
   expect(await page.evaluate(tooWide), "pixels too wide").toBe(0);
 
-  const smallTexts = await page.evaluate((smallest) => {
+  const badTexts = await page.evaluate((smallest) => {
     const found = [];
     const texts = document.createTreeWalker(
       document.body,
@@ -77,12 +83,25 @@ async function expectReadablePage(page: Page) {
       const text = texts.currentNode.textContent?.trim();
       const element = texts.currentNode.parentElement;
       if (!text || !element?.checkVisibility()) continue;
+
       const size = parseFloat(getComputedStyle(element).fontSize);
-      if (size < smallest) found.push(`${text} (${size}px)`);
+      if (size < smallest) found.push(`${text} is too small (${size}px)`);
+
+      // The map is larger than its frame on purpose, and nobody sees texts for screen readers.
+      if (element.closest(".leaflet-container, .sr-only")) continue;
+      const panel = element.closest("section, article, aside, li");
+      if (!panel) continue;
+      const range = document.createRange();
+      range.selectNode(texts.currentNode);
+      const { left, right } = range.getBoundingClientRect();
+      const frame = panel.getBoundingClientRect();
+      if (left < frame.left - 1 || right > frame.right + 1) {
+        found.push(`${text} leaves its panel`);
+      }
     }
     return found;
   }, SMALLEST_TEXT_PX);
-  expect(smallTexts).toEqual([]);
+  expect(badTexts).toEqual([]);
 }
 
 interface Box {

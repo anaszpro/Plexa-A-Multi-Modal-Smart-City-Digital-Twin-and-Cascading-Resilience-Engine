@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
+import { fetchEvaluations } from "@/services/evaluations/api";
 import { fetchIncident, fetchIncidents } from "@/services/incidents/api";
 import { fetchEndpointCandidates, fetchRoute } from "@/services/routes/api";
+import { getMadeUpEvaluations } from "../browser-tests/support/made-up-evaluations.ts";
 
 const HOUR = "2021-09-02T02:00:00Z";
 
@@ -114,5 +116,20 @@ describe("requests to the backend", () => {
         destination: { node_id: "9033797", node_level: "M" },
       },
     });
+  });
+
+  it("asks for the evaluation results and ignores columns it does not need", async () => {
+    const expected = getMadeUpEvaluations();
+    const [firstRow, ...otherRows] = expected.all_models_metrics;
+    const sentRequest = answerWith({
+      ...expected,
+      all_models_metrics: [
+        { ...firstRow, rmse: 50, raw_quantile_crossing_fraction: null },
+        ...otherRows,
+      ],
+    });
+
+    assert.deepEqual(await fetchEvaluations(), expected);
+    assert.deepEqual(sentRequest(), { path: "/api/v1/evaluations", query: {} });
   });
 });

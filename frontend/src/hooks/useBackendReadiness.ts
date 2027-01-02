@@ -12,21 +12,28 @@ const CONNECTING: Readiness = {
   message: "Connecting to the PLEXA backend…",
 };
 
+interface PageNeeds {
+  /** False if the page works without the backend. Then nothing is checked. */
+  backend: boolean;
+  /** The scenario whose data has to be there. Without one, any answer is enough. */
+  scenarioId?: string;
+}
+
 /**
- * Tells a page whether the backend can serve a scenario. While the backend is
+ * Tells a page whether the backend can give it what it needs. While the backend is
  * starting, the hook keeps asking, so the page opens by itself once it is ready.
- * Without a scenario there is nothing to check.
  */
-export function useBackendReadiness(scenarioId: string | null) {
+export function useBackendReadiness({ backend, scenarioId }: PageNeeds) {
   const [readiness, setReadiness] = useState<Readiness>(CONNECTING);
-  // A scenario that passed the check is not checked again.
-  const [readyScenarioId, setReadyScenarioId] = useState<string | null>(null);
+  // What passed the check is not checked again: a scenario, or the backend itself.
+  const [passed, setPassed] = useState<string | null>(null);
   // "Try again" raises this number, which makes the effect below run once more.
   const [attempt, setAttempt] = useState(0);
-  const ready = scenarioId !== null && scenarioId === readyScenarioId;
+  const subject = scenarioId ?? "backend";
+  const ready = backend && subject === passed;
 
   useEffect(() => {
-    if (ready || scenarioId === null) return;
+    if (ready || !backend) return;
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -40,9 +47,9 @@ export function useBackendReadiness(scenarioId: string | null) {
     })
       .then((health) => {
         if (signal.aborted) return;
-        const problem = findScenarioProblem(health, scenarioId);
+        const problem = scenarioId && findScenarioProblem(health, scenarioId);
         if (problem) setReadiness({ state: "not-ready", message: problem });
-        else setReadyScenarioId(scenarioId);
+        else setPassed(subject);
       })
       .catch((error) => {
         if (signal.aborted) return;
@@ -59,7 +66,7 @@ export function useBackendReadiness(scenarioId: string | null) {
       controller.abort();
       setReadiness(CONNECTING); // An old message must not wait for the user's return.
     };
-  }, [attempt, ready, scenarioId]);
+  }, [attempt, backend, ready, scenarioId, subject]);
 
   return {
     readiness: ready ? ({ state: "ready" } as const) : readiness,

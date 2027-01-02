@@ -1,0 +1,20 @@
+.note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-surface);
+  color: #74431f;
+  font-size: var(--text-sm);
+}
+
+.note h3 {
+  font-weight: var(--weight-bold);
+}
+
+.note ul {
+  display: grid;
+  gap: 5px;
+  margin-top: 5px;
+  padding-left: 15px;
+  list-style: disc;
+}

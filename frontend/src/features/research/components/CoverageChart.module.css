@@ -1,0 +1,87 @@
+.tests {
+  display: grid;
+  gap: 15px;
+  margin: 19px 0 15px;
+}
+
+.tests li {
+  display: grid;
+  grid-template-columns: 8.9em minmax(0, 1fr) 3.4em;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-xs);
+}
+
+.tests h3 {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.tests b {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+  text-align: right;
+}
+
+.track {
+  position: relative;
+  height: 18px;
+  border-radius: 4px;
+  background: #eef3ed;
+}
+
+.track > * {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.track i {
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.inside {
+  background: var(--color-model-lightgbm);
+}
+
+.outside {
+  background: var(--color-outside-goal);
+}
+
+.range {
+  background: #c3d9cb;
+}
+
+.target {
+  border-left: 2px dashed #3f5a50;
+}
+
+.track .target {
+  top: -4px;
+  bottom: -4px;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.key .target {
+  width: 0;
+  height: 14px;
+  border-radius: 0;
+  vertical-align: -3px;
+}

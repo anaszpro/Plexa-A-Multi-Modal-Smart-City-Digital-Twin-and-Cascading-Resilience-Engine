@@ -83,15 +83,3 @@ test("an unknown address leads back to the Overview", async ({ page }) => {
   await page.getByRole("link", { name: "Go to the overview" }).click();
   await expect(page).toHaveURL("/");
 });
-
-test("Research & Evaluation shows no figures without the backend", async ({
-  page,
-}) => {
-  await page.goto("/research");
-
-  const content = page.getByRole("main");
-  await expect(content).toContainText(
-    "Evaluation results are not connected yet",
-  );
-  await expect(content).not.toContainText(/\d/);
-});
