@@ -1,15 +1,14 @@
+/* The four tiles are 12px wide, unless the place around them sets --tile. */
 .mark {
-  --tile: 12px;
-
   display: grid;
   flex: none;
-  grid-template-columns: var(--tile) var(--tile);
+  grid-template-columns: repeat(2, var(--tile, 12px));
   gap: 3px;
   transform: rotate(-10deg);
 }
 
 .mark i {
-  height: var(--tile);
+  height: var(--tile, 12px);
   border-radius: 3px;
   background: #9bcead;
 }

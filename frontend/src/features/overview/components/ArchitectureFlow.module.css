@@ -1,5 +1,5 @@
 .flow {
-  --gap: clamp(24px, 2.3vw, 32px);
+  --gap: clamp(24px, 2.2vw, 31px);
 
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -11,30 +11,31 @@
 
 .step {
   position: relative;
-  padding: 11px 13px 12px;
+  padding: var(--card-padding);
 }
 
 .layer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
 
 .step h3 {
-  margin: 7px 0 3px;
+  margin: 6px 0 5px;
   color: var(--color-forest);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: var(--weight-bold);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
 .description {
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  line-height: 1.4;
 }
 
 /* Sits in the middle of the gap to the next card. */

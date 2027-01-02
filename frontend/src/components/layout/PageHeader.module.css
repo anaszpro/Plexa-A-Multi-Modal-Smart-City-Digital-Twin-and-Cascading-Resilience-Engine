@@ -3,21 +3,21 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: 13px;
+  margin-bottom: var(--page-title-gap);
 }
 
 .header h1 {
   color: var(--color-forest);
   font-size: var(--text-2xl);
   font-weight: var(--weight-bold);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.033em;
   line-height: 1.15;
 }
 
 .header p {
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 600px) {

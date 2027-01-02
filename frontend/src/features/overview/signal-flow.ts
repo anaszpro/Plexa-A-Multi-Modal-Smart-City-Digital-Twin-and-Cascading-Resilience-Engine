@@ -30,32 +30,32 @@ export const DOMAINS: Domain[] = [
     label: "Environment",
     detail: "Hazard signals",
     icon: "cloud-rain",
-    x: 18,
-    y: 25,
+    x: 22,
+    y: 28,
   },
   {
     id: "mobility",
     label: "Mobility",
     detail: "Road networks",
     icon: "route",
-    x: 82,
-    y: 25,
+    x: 78,
+    y: 28,
   },
   {
     id: "citizen-signals",
     label: "Citizen signals",
     detail: "Incident evidence",
     icon: "report",
-    x: 18,
-    y: 75,
+    x: 22,
+    y: 72,
   },
   {
     id: "infrastructure",
     label: "Infrastructure",
     detail: "Utility dependencies",
     icon: "bolt",
-    x: 82,
-    y: 75,
+    x: 78,
+    y: 72,
   },
 ];
 
@@ -102,8 +102,8 @@ function pointOnLine(domain: Domain, progress: number): Point {
  * The boxes cover both ends of each line. Starting and stopping near their edges
  * keeps the moving signal visible for almost the whole trip.
  */
-const DOMAIN_EDGE = 0.3;
-const ENGINE_EDGE = 0.8;
+const DOMAIN_EDGE = 0.38;
+const ENGINE_EDGE = 0.74;
 
 /** Turns a step number (0 to STEP_COUNT - 1) into what the picture should show. */
 export function getSignalStep(step: number): SignalStep {
