@@ -8,7 +8,7 @@ This guide starts from zero and ends with the Hurricane Ida replay running on yo
 | [3](#3-prepare-the-backend-once) and [4](#4-start-the-backend) | The replay with reports and route comparison | Miniforge and the private Ida data |
 | [5](#5-check-that-everything-works) | The automated tests | Nothing more |
 
-The steps were tried on Windows 11, in a fresh copy of the project. One part was only calculated and not installed again: the Python environment of step 3. Nobody has run the Mac commands on a Mac yet.
+The steps were tried on Windows 11, in a fresh copy of the project. For Macs, GitHub follows steps 2 to 5 on two new computers whenever this guide changes, one with an Apple chip and one with an Intel chip. It does not have the private Ida data, so the replay itself still has to be tried on a Mac.
 
 **Programs to install first**
 
@@ -19,6 +19,12 @@ The steps were tried on Windows 11, in a fresh copy of the project. One part was
 | Miniforge (Python for the backend) | <https://conda-forge.org/miniforge> | conda 26.9 |
 
 After installing a program, open a new terminal window. The old one does not know it yet.
+
+**On a Mac**
+
+- **About This Mac** in the Apple menu shows the chip and the version of macOS. You need macOS 14 or newer: the test browsers of step 5 do not support older versions, and Node.js 24 needs at least 13.5.
+- Type `git --version` in Terminal. If Git is missing, macOS offers to install it.
+- For Miniforge, take the `.pkg` file for your chip. Let the installer initialize conda for your terminal, otherwise the command `conda` is unknown later.
 
 ## 1. Get the code
 
@@ -75,7 +81,23 @@ plexa-ida-data
 └── plexa-ida-replay-assets-v1      roads, mobility and safety
 ```
 
-**Create the settings file.** Open `plexa-ida-replay-assets-v1`, copy `cascading-api.example.json` and name the copy `cascading-api.local.json`. Change one line in the copy:
+**Create the settings file.** One command copies the example file and enters the folder of the climate data. Run it inside the folder `plexa-ida-replay-assets-v1`.
+
+Windows, in PowerShell:
+
+```powershell
+cd "C:\path\to\plexa-ida-data\plexa-ida-replay-assets-v1"
+(Get-Content cascading-api.example.json) -replace 'replace-with-your-climate-path', '..' | Set-Content cascading-api.local.json
+```
+
+Mac, in Terminal:
+
+```bash
+cd "/path/to/plexa-ida-data/plexa-ida-replay-assets-v1"
+sed 's|replace-with-your-climate-path|..|' cascading-api.example.json > cascading-api.local.json
+```
+
+The new file `cascading-api.local.json` now contains this line:
 
 ```json
 "Climate Ida extension": "../ida-pre2024-approved441-v1",
@@ -117,9 +139,9 @@ From the folder `frontend`. On a Mac, type `npm` instead of `npm.cmd` and `npx` 
 | --- | --- | --- |
 | `npm.cmd test` | The rules behind the pages | Not needed |
 | `npm.cmd run test:browser` | All pages in a real browser, with made-up answers | Not needed |
-| `npm.cmd run test:demo` | Both prepared examples with the real data: 15.9% and 28.7% for Church Avenue, 19.2% for Ocean Parkway | Has to run |
+| `npm.cmd run test:demo` | Both prepared examples with the real data, the charts of all 48 hours, and the page Research & Evaluation | Has to run |
 
-Both browser commands build the website first. On a laptop with 8 GB of memory, `test:browser` takes two to four minutes and `test:demo` about one. They use their own address, so the website from step 2 can keep running. Afterwards, `npx.cmd playwright show-report` opens a report. After `test:demo` it contains a picture of every step. These pictures show real report locations, so keep them private.
+Both browser commands build the website first. On a laptop with 8 GB of memory, `test:browser` takes two to four minutes and `test:demo` four to six. They use their own address, so the website from step 2 can keep running. Afterwards, `npx.cmd playwright show-report` opens a report. After `test:demo` it contains a picture of every step. These pictures show real report locations, so keep them private.
 
 Windows uses the installed Edge. A Mac needs a test browser once: `npx playwright install chromium`.
 
@@ -127,9 +149,28 @@ One browser test checks the page without a backend. It prints a few lines with `
 
 ## Before a presentation
 
-1. Start the backend and wait until <http://127.0.0.1:8000/health> says `ready`.
-2. Run `npm.cmd run test:demo` and wait for `3 passed`.
-3. Start the finished website instead of the development version. It is faster:
+### The day before: rehearse
+
+Start the backend and run `npm.cmd run test:demo`. After four to six minutes it says `5 passed`. It compares both examples with the approved results, loads the charts of all 48 hours, opens the other pages and comes back. Then it makes sure that the timeline, the comparison, the chart, the reports and the estimates show the same hour, and that nothing has to load again.
+
+After that, go through this table by hand, on the computer and the projector of the presentation:
+
+| Do this | This must appear |
+| --- | --- |
+| On the Overview: **Open city intelligence workspace** | The map of the whole city, without a scenario |
+| **Start Hurricane Ida replay** | Hour 23, September 1, 10:00 PM. The reports are dots on the map |
+| **Compare routes** | The map moves to Church Avenue. 15.9% lower modeled cost, 1 linked report, 0% traffic coverage |
+| **Before the warning** | Hour 22. 0.0%, and the shortest route stays |
+| **First warning**, then the arrow to the next hour | Hour 24. 28.7% lower modeled cost, 4 linked reports |
+| Tab **Evidence** | These four reports. Each one says “Unverified” |
+| Tab **Replay trend** | The cost of the shortest route rises at hours 23 and 24. The cost of the recommended one hardly changes |
+| Tab **Comparison**, route **Ocean Parkway**, back to hour 23 | 19.2% lower modeled cost, no linked report, 92% traffic coverage. “Climate & mobility” shows 653 and 43 vehicles per hour |
+| In the menu: **Research & Evaluation** | “Evaluation results are not connected yet”, until the backend sends them |
+
+### On the day: prepare, about ten minutes
+
+1. Start the backend. After half a minute, <http://127.0.0.1:8000/health> says `ready`.
+2. Start the finished website instead of the development version. It is faster:
 
    ```powershell
    npm.cmd run build
@@ -138,15 +179,27 @@ One browser test checks the page without a backend. It prints a few lines with `
 
    Do not start the browser tests while this website runs. They build it again, and the running one would lose its files.
 
-4. Open the replay once, so that the slow first answer is over.
-5. For the chart in the tab **Replay trend**, press **Compare all hours** once for each example. This takes about two minutes each. The results stay until the page is reloaded, so do not reload it afterwards.
-6. Street names close up come from the internet. Everything else works without it.
+3. Open <http://localhost:3001> and start the replay. The first answer takes 10 to 15 seconds.
+4. Open the tab **Evidence** once, so its small chart is ready too.
+5. Open the tab **Replay trend** and press **Compare all hours**. Wait about two minutes, until the button is gone. Then choose **Ocean Parkway** and do the same.
+6. Choose **Church Avenue** and the tab **Comparison** again. Press the compass at the top left, so the map shows the whole city. Then open the Overview with the menu.
+
+Now every step of the table appears at once. The results stay while you open other pages with the menu. They are lost when the page is reloaded or opened in another tab.
+
+### If something happens during the presentation
+
+| What happens | What to do |
+| --- | --- |
+| Somebody reloads the page | Go on. Each hour takes a few seconds again, and only the chart of all hours is missing |
+| “The PLEXA backend is not running” | The hours that were loaded before still work. Start the backend again and press **Try again** |
+| There is no internet | Go on. Only the street names and buildings close up are missing |
 
 ## If something does not work
 
 | What you see | Why | What to do |
 | --- | --- | --- |
 | `npm.cmd` is not recognized | Node.js is missing, or the terminal is older than the installation | Install Node.js and open a new terminal |
+| `command not found: npm.cmd` | This is a Mac | Type `npm` and `npx`, without `.cmd` |
 | `npm.ps1 cannot be loaded because running scripts is disabled` | PowerShell blocks scripts | Type `npm.cmd` instead of `npm` |
 | `PLEXA_API_URL is not set` | The settings file of the website is missing | Repeat the copy command of step 2 |
 | `EADDRINUSE: address already in use` | The website already runs in another window | Use that one, or close it first |

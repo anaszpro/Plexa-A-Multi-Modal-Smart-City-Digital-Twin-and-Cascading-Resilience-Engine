@@ -29,13 +29,13 @@ The Overview and the city map work on their own. Choosing road points and the Hu
 | `npm.cmd run build`, then `npm.cmd run start` | Builds and runs the production version |
 | `npm.cmd test` | Runs the automated tests in `tests/` |
 | `npm.cmd run test:browser` | Builds the site and tests it in a real browser, see [Tests](#tests) |
-| `npm.cmd run test:demo` | Rehearses both examples with the real backend |
+| `npm.cmd run test:demo` | Rehearses the presentation with the real backend |
 | `npm.cmd run lint` | Looks for likely mistakes in the code |
 | `npm.cmd run typecheck` | Checks the types and every internal link |
 | `npm.cmd run format` | Formats the code with Prettier. `format:check` only reports |
 | `npm.cmd audit` | Lists known security problems in the packages |
 
-GitHub runs the same checks on every pull request that changes the frontend, and the browser tests in three browser engines. The steps are in `.github/workflows/frontend.yml`, and the result appears at the bottom of the pull request.
+GitHub runs the same checks on every pull request that changes the frontend, and the browser tests in three browser engines. The steps are in `.github/workflows/frontend.yml`, and the result appears at the bottom of the pull request. When the setup guide or a package changes, GitHub also follows the guide on two Macs, see `.github/workflows/setup-guide.yml`.
 
 ## Pages
 
@@ -151,6 +151,8 @@ It illustrates the planned architecture. It uses no live or modelled data.
 | The request, and the fields that the answer needs | `src/services/evaluations/` |
 
 No figure is stored in the frontend. The limits are also read from the results: if a better model reaches the agreed range, that limit disappears by itself.
+
+Every test trains its own model, so the main figure usually does not belong to the model that feeds the map. The dark panel says this in every case (“Model behind the map”), and the limits explain it. If the backend does not name the model, the page says that too.
 
 ### Where the numbers in the panels come from
 
@@ -284,7 +286,7 @@ The backend does not have this address yet. Until it does, the page says so and 
 }
 ```
 
-`all_models_metrics` needs one row for each model in each test, and `paired_comparison` one row for each comparison. `served_scenario` names the test whose model makes the traffic estimates on the map, because every test trains its own model. It may be missing. A missing value is `null`, never 0. If the format changes, only `src/services/evaluations/schema.ts` and `src/features/research/evaluation.ts` have to follow.
+`all_models_metrics` needs one row for each model in each test, and `paired_comparison` one row for each comparison. `served_scenario` names the test whose model makes the traffic estimates on the map, because every test trains its own model. If it is missing, the page says that the model behind the map is not named. A missing value is `null`, never 0. If the format changes, only `src/services/evaluations/schema.ts` and `src/features/research/evaluation.ts` have to follow.
 
 ## Tests
 
@@ -293,15 +295,16 @@ There are two kinds. The tests in `tests/` check single rules in a few seconds, 
 | File in `browser-tests/` | What it checks |
 | --- | --- |
 | `pages.spec.ts` | Every page opens. The menu and the buttons of the Overview lead to the right place |
-| `replay.spec.ts` | Both examples, moving through the hours, playing, reports, the cost chart, map layers |
+| `replay.spec.ts` | Both examples, moving through the hours, playing, reports, the cost chart, map layers. The compared hours stay while other pages are open |
 | `own-route.spec.ts` | Choosing two points on the map, with the mouse and with the keyboard alone |
 | `problems.spec.ts` | What the page says when the backend is off, slow or wrong, and how it recovers. Late answers never appear at another hour |
 | `research.spec.ts` | The evaluation results: figures, limits, length of the bars, table, and the page without results |
 | `screen-sizes.spec.ts` | Seven sizes from 320 to 1920 px. Nothing sticks out, no panel covers another one, no text is smaller than 11 px |
 | `accessibility.spec.ts` | Contrast, names and labels (with axe-core), keyboard use, less motion |
-| `demonstration.spec.ts` | Both examples with the real backend, and the results that the team approved |
+| `demonstration.spec.ts` | Both examples with the real backend, and the results that the team approved. Then the charts of all 48 hours, and whether all panels show the same hour |
+| `demonstration-results.spec.ts` | Research & Evaluation against the answer of the real backend: every value, interval and limit, and the model version. Without an answer, the page must not show a figure |
 
-All of them except the last one work without the backend, because the Ida data is private and GitHub does not have it. `support/stand-in-backend.ts` answers in its place. The answers are made up in `support/made-up-answers.ts`, from the two example files of the contract between backend and frontend, and in `support/made-up-evaluations.ts`. Their numbers are small and round, so nobody can take them for results.
+All of them except the last two work without the backend, because the Ida data is private and GitHub does not have it. `support/stand-in-backend.ts` answers in its place. The answers are made up in `support/made-up-answers.ts`, from the two example files of the contract between backend and frontend, and in `support/made-up-evaluations.ts`. Their numbers are small and round, so nobody can take them for results.
 
 `playwright.config.ts` holds the settings. On Windows the tests use the installed Edge. GitHub uses Chromium (the engine of Chrome, Edge and Opera), Firefox and WebKit (the engine of Safari). If a test fails there, the run offers a report with pictures for download.
 
@@ -310,7 +313,7 @@ All of them except the last one work without the backend, because the Ida data i
 - Comparing routes and showing reports needs a scenario. The city view shows the streets and lets the user choose two road points.
 - Rainfall is marked “Not available yet”, and so is traffic for the whole city. The backend does not send this data.
 - Climate and traffic estimates appear only for the streets of the compared routes. Traffic is a typical volume from the mobility model, not a measurement from the storm. The flood score is not a probability.
-- The backend compares one hour at a time. The tab “Replay trend” and the amber marks on the timeline therefore start with the hours that were opened. **Compare all hours** loads the rest in about two minutes.
+- The backend compares one hour at a time. The tab “Replay trend” and the amber marks on the timeline therefore start with the hours that were opened. **Compare all hours** loads the rest in about two minutes. The results stay until the page is reloaded.
 - For the same reason, the tab “Evidence” counts the reports with one small request per hour.
 - Research & Evaluation waits for an address of the backend. Until then it shows no figures, only what the evidence in PLEXA means.
 - The 2024 scenario is not available in the frontend.
