@@ -35,18 +35,14 @@ export default function MapLegend({
       )}
       {routesShown && layers.routes && (
         <>
-          <Entry sign={<i className={styles.recommended} />}>
-            Recommended route
-          </Entry>
+          <Entry sign={<i className={styles.recommended} />}>Recommended</Entry>
           {twoRoutes && (
-            <Entry sign={<i className={styles.shortest} />}>
-              Shortest route
-            </Entry>
+            <Entry sign={<i className={styles.shortest} />}>Shortest</Entry>
           )}
         </>
       )}
       {warningsShown && layers.warnings && (
-        <Entry sign={<i className={styles.warning} />}>Road warning</Entry>
+        <Entry sign={<i className={styles.warning} />}>Warning</Entry>
       )}
     </ul>
   );

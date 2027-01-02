@@ -12,10 +12,12 @@ import {
   type Scenario,
   SCENARIOS,
 } from "@/features/scenarios/scenarios";
-import type { RoutePlannerState } from "../hooks/useRoutePlanner";
+import type { RoutePlannerState } from "../../hooks/useRoutePlanner";
 import EndpointField from "./EndpointField";
 import RoadPointOptions from "./RoadPointOptions";
 import styles from "./RoutePlanner.module.css";
+
+const OWN_ROUTE = "Your own route";
 
 interface RoutePlannerProps {
   /** Null in the city overview. */
@@ -36,7 +38,7 @@ export default function RoutePlanner({
   onCompare,
   onShowExample,
 }: RoutePlannerProps) {
-  const { origin, destination, pickingRole, showsExample } = planner;
+  const { origin, destination, pickingRole, example } = planner;
   const router = useRouter();
   const canCompare = scenario !== null && planner.canCompare && !comparing;
 
@@ -48,12 +50,18 @@ export default function RoutePlanner({
     wasPickingRef.current = pickingRole !== null;
   }, [pickingRole, canCompare]);
 
-  // "Clear" and "Show the prepared example" disappear after a click. The keyboard focus
-  // then goes to the first field instead of getting lost.
+  // "Clear" disappears after a click. The keyboard focus then goes to the first field
+  // instead of getting lost.
   const startRef = useRef<HTMLButtonElement>(null);
-  function change(action: () => void) {
-    action();
+  function clear() {
+    planner.clear();
     startRef.current?.focus();
+  }
+
+  function chooseRoute(choice: string) {
+    const chosen = scenario?.examples.find(({ name }) => name === choice);
+    if (chosen) onShowExample(chosen);
+    else planner.clear();
   }
 
   return (
@@ -63,23 +71,46 @@ export default function RoutePlanner({
       className={styles.planner}
       aria-labelledby="planner-heading"
     >
-      <h2 id="planner-heading">Route planner</h2>
+      <div className={styles.title}>
+        <h2 id="planner-heading">Route planner</h2>
+        {!example && (origin || destination) && (
+          <button type="button" onClick={clear}>
+            Clear
+          </button>
+        )}
+      </div>
       <p className={styles.place}>New York City · 2D map</p>
 
-      <label className={styles.scenario}>
-        Scenario
-        <select
-          value={scenario?.href ?? ROUTES.routeIntelligence}
-          onChange={(event) => router.push(event.target.value as Route)}
-        >
-          <option value={ROUTES.routeIntelligence}>City overview</option>
-          {SCENARIOS.map(({ id, name, year, href }) => (
-            <option key={id} value={href}>
-              {name} · {year}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className={styles.choices}>
+        <label>
+          Scenario
+          <select
+            value={scenario?.href ?? ROUTES.routeIntelligence}
+            onChange={(event) => router.push(event.target.value as Route)}
+          >
+            <option value={ROUTES.routeIntelligence}>City overview</option>
+            {SCENARIOS.map(({ id, name, year, href }) => (
+              <option key={id} value={href}>
+                {name} · {year}
+              </option>
+            ))}
+          </select>
+        </label>
+        {scenario && (
+          <label>
+            Route
+            <select
+              value={example?.name ?? OWN_ROUTE}
+              onChange={(event) => chooseRoute(event.target.value)}
+            >
+              {scenario.examples.map(({ name }) => (
+                <option key={name}>{name}</option>
+              ))}
+              <option>{OWN_ROUTE}</option>
+            </select>
+          </label>
+        )}
+      </div>
 
       {!scenario && (
         <div className={styles.start}>
@@ -90,15 +121,6 @@ export default function RoutePlanner({
       )}
 
       <div className={styles.route}>
-        <div className={styles.routeTitle}>
-          <h3>{showsExample ? "Prepared example" : "Plan a route"}</h3>
-          {(origin || destination) && (
-            <button type="button" onClick={() => change(planner.clear)}>
-              Clear
-            </button>
-          )}
-        </div>
-
         <EndpointField
           ref={startRef}
           letter="A"
@@ -130,19 +152,8 @@ export default function RoutePlanner({
         <p className={styles.note}>
           {!scenario
             ? "Route costs belong to a scenario. Start the replay to compare; your points stay."
-            : showsExample
-              ? `${scenario.example.name}. Choose other points to compare your own route.`
-              : "Each point moves to the nearest road."}
+            : (example?.purpose ?? "Each point moves to the nearest road.")}
         </p>
-        {scenario && !showsExample && (
-          <button
-            type="button"
-            className={styles.example}
-            onClick={() => change(() => onShowExample(scenario.example))}
-          >
-            Show the prepared example
-          </button>
-        )}
       </div>
     </Card>
   );

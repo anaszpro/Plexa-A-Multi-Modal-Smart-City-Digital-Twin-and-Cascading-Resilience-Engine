@@ -1,0 +1,86 @@
+.signals,
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.signals section {
+  display: grid;
+  gap: 4px;
+}
+
+.signals section + section {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid #e3ebe1;
+}
+
+.signals h3 {
+  color: var(--color-forest);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.signals b {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.title,
+.facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 10px;
+}
+
+.title {
+  flex-wrap: wrap;
+}
+
+.facts {
+  display: grid;
+  gap: 2px;
+}
+
+.facts dd {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-align: right;
+}
+
+.facts .alert {
+  color: var(--color-warning-text);
+}
+
+/* The rows share their columns, so all bars start at the same place. */
+.route ul {
+  display: grid;
+  grid-template-columns: fit-content(55%) 1fr auto;
+  gap: 2px 8px;
+}
+
+.route li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.route li b {
+  text-align: right;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e4ebe4;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--color-cost-traffic);
+}

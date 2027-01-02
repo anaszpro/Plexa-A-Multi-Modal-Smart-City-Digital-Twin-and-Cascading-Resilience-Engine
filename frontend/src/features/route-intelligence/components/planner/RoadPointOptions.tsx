@@ -1,7 +1,7 @@
 import type { RouteEndpoint } from "@/features/scenarios/scenarios";
 import type { EndpointRole } from "@/services/routes/api";
 import type { EndpointCandidate, RoadPoint } from "@/services/routes/schema";
-import { createEndpoint, isSameRoadPoint } from "../route-planning";
+import { createEndpoint, isSameRoadPoint } from "../../route-planning";
 import styles from "./RoadPointOptions.module.css";
 
 interface RoadPointOptionsProps {

@@ -7,10 +7,11 @@ import Card from "@/components/common/Card";
 import CityMapLoader from "@/components/maps/CityMapLoader";
 import MapLegend from "@/components/maps/controls/MapLegend";
 import { useMapView } from "@/components/maps/useMapView";
-import IncidentDetails from "@/features/route-intelligence/components/IncidentDetails";
-import IncidentList from "@/features/route-intelligence/components/IncidentList";
-import RouteComparison from "@/features/route-intelligence/components/RouteComparison";
+import IncidentDetails from "@/features/route-intelligence/components/evidence/IncidentDetails";
+import IncidentList from "@/features/route-intelligence/components/evidence/IncidentList";
+import RouteComparison from "@/features/route-intelligence/components/comparison/RouteComparison";
 import { describeClassification } from "@/services/incidents/classification";
+import { getLinkedReportIds } from "@/services/routes/costs";
 import { getRouteCorners } from "@/services/routes/geometry";
 import type { RouteResponse } from "@/services/routes/schema";
 import type { SyntheticFixture } from "./load-fixtures";
@@ -69,10 +70,10 @@ export default function IncidentWorkspace({
   const showStart = useEffectEvent(showRoutes);
   useEffect(() => showStart(), [map]);
 
-  function selectLinkedReport(incidentId: string) {
+  function showLinkedReport() {
     setSearch("");
     setCategory("all");
-    setSelectedId(incidentId);
+    setSelectedId(getLinkedReportIds(response)[0]);
   }
 
   return (
@@ -104,6 +105,7 @@ export default function IncidentWorkspace({
           reports.
         </p>
         <IncidentList
+          label="Incident reports"
           incidents={incidents}
           timeZone={fixture.display_timezone}
           onSelect={setSelectedId}
@@ -154,10 +156,13 @@ export default function IncidentWorkspace({
         </Card>
         <Card as="section" className={styles.panel}>
           <h2>Route comparison</h2>
-          <RouteComparison
-            response={response}
-            onSelectIncident={selectLinkedReport}
-          />
+          {response.route_found && (
+            <RouteComparison
+              response={response}
+              onShowRoute={showRoutes}
+              onShowReports={showLinkedReport}
+            />
+          )}
         </Card>
       </div>
     </div>

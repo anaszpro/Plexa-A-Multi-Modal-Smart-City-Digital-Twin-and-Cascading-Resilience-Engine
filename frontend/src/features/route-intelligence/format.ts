@@ -12,6 +12,15 @@ export function formatPercent(value: number) {
   return `${value.toFixed(1)}%`;
 }
 
+/** For example "11 PM – 12 AM". */
+export function formatHourRange(start: string, end: string, timeZone: string) {
+  const format = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+  });
+  return `${format.format(new Date(start))} – ${format.format(new Date(end))}`;
+}
+
 /** For example "Sep 1, 9:12 PM", in the time zone of the scenario. */
 export function formatReportTime(timestamp: string, timeZone: string) {
   return new Date(timestamp).toLocaleString("en-US", {

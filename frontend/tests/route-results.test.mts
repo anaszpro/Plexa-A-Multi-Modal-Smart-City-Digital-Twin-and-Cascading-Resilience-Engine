@@ -1,31 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { getCostReduction, hasRoadWarning } from "@/services/routes/costs";
+import {
+  findMainReason,
+  getCostReduction,
+  getLinkedReportIds,
+  hasRoadWarning,
+} from "@/services/routes/costs";
+import {
+  getClimateEstimates,
+  getStreetTraffic,
+} from "@/services/routes/estimates";
 import {
   findRoadWarnings,
   getRouteCorners,
   getStreetLines,
 } from "@/services/routes/geometry";
-import {
-  type FoundRoutes,
-  type RouteResponse,
-  syntheticRouteFixtureSchema,
-} from "@/services/routes/schema";
-
-const fixtureFile = new URL(
-  "../src/features/integration-demo/fixtures/cascading_route.synthetic.json",
-  import.meta.url,
-);
-
-/** The made-up answer: a street of 100 m with a warning, and a way around it of 125 m. */
-function getExample() {
-  const { response } = syntheticRouteFixtureSchema.parse(
-    JSON.parse(readFileSync(fixtureFile, "utf8")),
-  );
-  assert.ok(response.route_found);
-  return response;
-}
+import type { FoundRoutes, RouteResponse } from "@/services/routes/schema";
+import { getExample } from "./example-route.mts";
 
 const noRoute: RouteResponse = {
   ...getExample(),
@@ -62,6 +53,106 @@ describe("the costs of two routes", () => {
     example.routes.shortest.penalties_m.road_warning = 0;
     assert.ok(!hasRoadWarning(example));
     assert.ok(!hasRoadWarning(noRoute));
+  });
+
+  it("names a report once, even if both routes pass it", () => {
+    const example = getExample();
+    example.routes.recommended.safety_warnings = [
+      { incident_id: "demo:road-warning-001", rule_id: "S311-09" },
+      { incident_id: "demo:road-warning-002", rule_id: null },
+    ];
+
+    assert.deepEqual(getLinkedReportIds(example), [
+      "demo:road-warning-001",
+      "demo:road-warning-002",
+    ]);
+    assert.deepEqual(getLinkedReportIds(noRoute), []);
+  });
+
+  it("finds the penalty that makes the biggest difference", () => {
+    const example = getExample();
+    const { shortest, recommended } = example.routes;
+    assert.equal(findMainReason(example), "road_warning");
+
+    shortest.penalties_m = { traffic: 80, missing_traffic: 7, road_warning: 0 };
+    recommended.penalties_m = {
+      traffic: 6,
+      missing_traffic: 7,
+      road_warning: 0,
+    };
+    assert.equal(findMainReason(example), "traffic");
+
+    shortest.penalties_m = { traffic: 0, missing_traffic: 30, road_warning: 0 };
+    recommended.penalties_m = {
+      traffic: 6,
+      missing_traffic: 0,
+      road_warning: 0,
+    };
+    assert.equal(findMainReason(example), "missing_traffic");
+  });
+
+  it("finds no reason if the shortest route also has the lowest cost", () => {
+    const example = getExample();
+    example.changed_from_shortest = false;
+
+    assert.equal(findMainReason(example), null);
+  });
+});
+
+describe("the model estimates for the streets of a route", () => {
+  it("lists each street with an estimate once, with its busiest section", () => {
+    const { recommended } = getExample().routes;
+    const [first, second] = recommended.geometry.features;
+    first.properties.street = "OCEAN PARKWAY";
+    first.properties.estimated_vehicles_per_hour = 43;
+    second.properties.street = "OCEAN PARKWAY";
+    second.properties.estimated_vehicles_per_hour = 653;
+
+    assert.deepEqual(getStreetTraffic(recommended), [
+      { street: "OCEAN PARKWAY", vehiclesPerHour: 653 },
+    ]);
+  });
+
+  it("leaves out streets without an estimate, but keeps an estimate of 0", () => {
+    assert.deepEqual(getStreetTraffic(getExample().routes.recommended), [
+      { street: "Demo Bypass A", vehiclesPerHour: 0 },
+    ]);
+  });
+
+  it("counts the road sections with a climate estimate on both routes", () => {
+    assert.deepEqual(getClimateEstimates(getExample()), {
+      sections: 3,
+      estimatedSections: 2,
+      streetsWithAlert: [],
+      highestScore: 0.002,
+    });
+  });
+
+  it("names a street with a climate alert once", () => {
+    const example = getExample();
+    for (const route of [example.routes.shortest, example.routes.recommended]) {
+      for (const { properties } of route.geometry.features) {
+        properties.street = "Demo Street";
+        properties.climate_alert = true;
+      }
+    }
+
+    const { streetsWithAlert } = getClimateEstimates(example);
+    assert.deepEqual(streetsWithAlert, ["Demo Street"]);
+  });
+
+  it("gives no score if the climate model has no estimate", () => {
+    const example = getExample();
+    for (const route of [example.routes.shortest, example.routes.recommended]) {
+      for (const { properties } of route.geometry.features) {
+        properties.climate_alert = null;
+        properties.climate_flood_report_score = null;
+      }
+    }
+
+    const { estimatedSections, highestScore } = getClimateEstimates(example);
+    assert.equal(estimatedSections, 0);
+    assert.equal(highestScore, null);
   });
 });
 

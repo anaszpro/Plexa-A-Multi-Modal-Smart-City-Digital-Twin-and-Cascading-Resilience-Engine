@@ -1,0 +1,40 @@
+.breakdown {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.title,
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+
+.total b {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+}
+
+/* The parts share the width in proportion to their cost. */
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-top: 3px;
+}
+
+.bar > * {
+  flex-basis: 0;
+}
+
+.bar i:first-of-type {
+  border-radius: 3px 0 0 3px;
+}
+
+.bar i:last-of-type {
+  border-radius: 0 3px 3px 0;
+}

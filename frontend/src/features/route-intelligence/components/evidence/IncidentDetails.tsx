@@ -1,7 +1,7 @@
 import { describeClassification } from "@/services/incidents/classification";
 import { formatStreetName } from "@/services/routes/street-names";
 import type { Incident } from "@/types/incident";
-import { formatReportTime } from "../format";
+import { formatReportTime } from "../../format";
 import styles from "./IncidentDetails.module.css";
 
 const ROAD_ASSOCIATION = {

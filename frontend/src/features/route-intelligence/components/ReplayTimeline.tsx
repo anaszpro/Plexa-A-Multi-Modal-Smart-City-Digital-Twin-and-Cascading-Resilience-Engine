@@ -10,10 +10,10 @@ interface ReplayTimelineProps {
   playing: boolean;
   /** False while the replay cannot go on, for example after an error. */
   canPlay: boolean;
-  /** True for hours in which the compared route is known to have a road warning. */
-  hasWarning: (hour: number) => boolean;
-  /** Adds links to the hours around the first warning. Only for the prepared example. */
-  warningHour: number | null;
+  /** One entry per hour: true if the compared routes are known to have a road warning. */
+  warningHours: boolean[];
+  /** Adds links to the hours around the first warning. Only for a prepared example. */
+  firstWarning: number | null;
   onChange: (hour: number) => void;
   onTogglePlaying: () => void;
 }
@@ -24,13 +24,13 @@ export default function ReplayTimeline({
   hour,
   playing,
   canPlay,
-  hasWarning,
-  warningHour,
+  warningHours,
+  firstWarning,
   onChange,
   onTogglePlaying,
 }: ReplayTimelineProps) {
   const hours = Array.from({ length: replay.hours }, (_, index) => index + 1);
-  const warningFound = hours.some(hasWarning);
+  const warningFound = warningHours.includes(true);
 
   return (
     <Card
@@ -73,7 +73,7 @@ export default function ReplayTimeline({
               <i
                 key={tick}
                 data-past={tick <= hour}
-                data-warning={hasWarning(tick)}
+                data-warning={warningHours[tick - 1] === true}
               />
             ))}
           </div>
@@ -93,17 +93,17 @@ export default function ReplayTimeline({
         </div>
       </div>
 
-      {(warningFound || warningHour !== null) && (
+      {(warningFound || firstWarning !== null) && (
         <p className={styles.warnings}>
           <span>
             {warningFound && "Amber: road warning, in the hours opened so far"}
           </span>
-          {warningHour !== null && (
+          {firstWarning !== null && (
             <span>
-              <button type="button" onClick={() => onChange(warningHour - 1)}>
+              <button type="button" onClick={() => onChange(firstWarning - 1)}>
                 Before the warning
               </button>
-              <button type="button" onClick={() => onChange(warningHour)}>
+              <button type="button" onClick={() => onChange(firstWarning)}>
                 First warning →
               </button>
             </span>

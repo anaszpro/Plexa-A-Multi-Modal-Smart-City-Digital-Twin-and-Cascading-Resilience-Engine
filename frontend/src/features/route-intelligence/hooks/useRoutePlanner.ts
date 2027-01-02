@@ -23,9 +23,10 @@ const NO_NEARBY_POINTS = { origin: [], destination: [] };
 export type RoutePlannerState = ReturnType<typeof useRoutePlanner>;
 
 /** Start and destination of the route, and picking them on the map. */
-export function useRoutePlanner(example: ExampleRoute | null) {
-  // Null means that the user has not touched the planner. A scenario then shows its example.
+export function useRoutePlanner(examples: ExampleRoute[]) {
+  // Without own points, a scenario shows one of its examples: at first the first one.
   const [ownChoice, setOwnChoice] = useState<RouteChoice | null>(null);
+  const [exampleIndex, setExampleIndex] = useState(0);
   const [nearbyPoints, setNearbyPoints] =
     useState<Record<EndpointRole, EndpointCandidate[]>>(NO_NEARBY_POINTS);
   // The choice for which the user pressed "Compare routes". Any change makes it outdated.
@@ -38,10 +39,9 @@ export function useRoutePlanner(example: ExampleRoute | null) {
   const [problem, setProblem] = useState<string | null>(null);
   const searchRef = useRef<AbortController | null>(null);
 
-  const showsExample = ownChoice === null && example !== null;
-  const choice = ownChoice ?? example ?? NOTHING_CHOSEN;
-  const { origin, destination } = choice;
-  const isCompared = showsExample || comparedChoice === ownChoice;
+  const example = ownChoice ? null : (examples[exampleIndex] ?? null);
+  const { origin, destination } = ownChoice ?? example ?? NOTHING_CHOSEN;
+  const isCompared = example !== null || comparedChoice === ownChoice;
 
   function stopSearch() {
     searchRef.current?.abort();
@@ -102,7 +102,8 @@ export function useRoutePlanner(example: ExampleRoute | null) {
     origin,
     destination,
     nearbyPoints: ownChoice ? nearbyPoints : NO_NEARBY_POINTS,
-    showsExample,
+    /** The prepared example that is shown. Null while the user plans an own route. */
+    example,
     /** The route to compare. Null until both ends are set and the user asks for it. */
     comparedRoute:
       isCompared && origin && destination ? { origin, destination } : null,
@@ -124,9 +125,10 @@ export function useRoutePlanner(example: ExampleRoute | null) {
       stopPicking();
       setOwnChoice(NOTHING_CHOSEN);
     },
-    showExample() {
+    showExample(next: ExampleRoute) {
       stopPicking();
       setOwnChoice(null);
+      setExampleIndex(examples.indexOf(next));
     },
   };
 }

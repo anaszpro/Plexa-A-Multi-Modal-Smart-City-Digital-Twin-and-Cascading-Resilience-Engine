@@ -1,0 +1,113 @@
+.trend {
+  display: grid;
+  gap: 11px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.trend h3 {
+  color: var(--color-forest);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+/* The space on the left is for the numbers of the chart. */
+.chart {
+  padding: 8px 8px 0 38px;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key i {
+  width: 14px;
+}
+
+.key .shortest {
+  border-top: 2px dashed var(--color-route-shortest);
+}
+
+.key .recommended {
+  border-top: 2px solid var(--color-route-recommended);
+}
+
+.key .warning {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-warning-band);
+}
+
+.shownHour {
+  display: grid;
+  gap: 7px;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+
+.title h4 {
+  color: var(--color-forest);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.title span {
+  color: var(--color-warning-text);
+  font-weight: var(--weight-bold);
+}
+
+.missing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.missing > button {
+  flex: none;
+}
+
+.table summary {
+  padding: 4px 0;
+  color: var(--color-teal-dark);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 4px 0;
+  border-bottom: 1px solid #e6ebe4;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-bold);
+}

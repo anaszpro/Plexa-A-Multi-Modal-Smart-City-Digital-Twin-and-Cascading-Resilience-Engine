@@ -27,10 +27,11 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { hasRoadWarning } from "@/services/routes/costs";
 import { getRouteCorners } from "@/services/routes/geometry";
 import AnalysisPanel, { type AnalysisTab } from "./components/AnalysisPanel";
+import ClimateMobilityCard from "./components/ClimateMobilityCard";
 import MapNotice from "./components/MapNotice";
 import MapStatus from "./components/MapStatus";
 import ReplayTimeline from "./components/ReplayTimeline";
-import RoutePlanner from "./components/RoutePlanner";
+import RoutePlanner from "./components/planner/RoutePlanner";
 import { useReplay } from "./hooks/useReplay";
 import { useRoutePlanner } from "./hooks/useRoutePlanner";
 import styles from "./RouteWorkspace.module.css";
@@ -52,16 +53,22 @@ const ALL_LAYERS = {
  */
 export default function RouteWorkspace() {
   const scenario = findScenario(useSelectedLayoutSegment());
-  const planner = useRoutePlanner(scenario?.example ?? null);
-  const replay = useReplay(scenario, planner.comparedRoute);
-  const { response } = replay.comparison;
-
-  const [layers, setLayers] = useState(ALL_LAYERS);
-  const [popup, setPopup] = useState<MapPopup | null>(null);
+  const planner = useRoutePlanner(scenario?.examples ?? []);
   const [tab, setTab] = useState<AnalysisTab>("comparison");
   // Until the user opens or closes the panel, it is open in a scenario and closed in the city.
   const [panelChoice, setPanelChoice] = useState<boolean | null>(null);
   const panelOpen = panelChoice ?? scenario !== null;
+  const [signalsOpen, setSignalsOpen] = useState(true);
+
+  const replay = useReplay({
+    scenario,
+    route: planner.comparedRoute,
+    evidenceOpen: panelOpen && tab === "evidence",
+  });
+  const { response } = replay.comparison;
+
+  const [layers, setLayers] = useState(ALL_LAYERS);
+  const [popup, setPopup] = useState<MapPopup | null>(null);
 
   const workspaceRef = useRef<HTMLDivElement>(null);
   const { isFullscreen, isSupported, toggleFullscreen } =
@@ -116,9 +123,9 @@ export default function RouteWorkspace() {
     openRoute();
   }
 
-  function showExample({ origin, destination }: ExampleRoute) {
-    planner.showExample();
-    view.showRoute(getRouteCorners(origin, destination, null));
+  function showExample(example: ExampleRoute) {
+    planner.showExample(example);
+    view.showRoute(getRouteCorners(example.origin, example.destination, null));
   }
 
   function closeOnEscape({ key }: KeyboardEvent) {
@@ -143,11 +150,7 @@ export default function RouteWorkspace() {
           start={origin}
           destination={destination}
           routes={response}
-          routeName={
-            scenario && planner.showsExample
-              ? scenario.example.name
-              : "Your route"
-          }
+          routeName={planner.example?.name ?? "Your route"}
           onOpenRoute={openRoute}
           onPickPoint={planner.pickingRole ? planner.pickPoint : undefined}
         />
@@ -193,15 +196,27 @@ export default function RouteWorkspace() {
         <MapNotice planner={planner} replay={scenario && replay} />
       </div>
 
-      <div className={styles.planner}>
-        <RoutePlanner
-          scenario={scenario}
-          planner={planner}
-          onLocate={view.showPoint}
-          comparing={replay.comparison.loading}
-          onCompare={compareRoutes}
-          onShowExample={showExample}
-        />
+      <div className={styles.left}>
+        <div className={styles.planner}>
+          <RoutePlanner
+            scenario={scenario}
+            planner={planner}
+            onLocate={view.showPoint}
+            comparing={replay.comparison.loading}
+            onCompare={compareRoutes}
+            onShowExample={showExample}
+          />
+        </div>
+        {scenario && (
+          <div className={styles.signals}>
+            <ClimateMobilityCard
+              comparison={replay.comparison}
+              timeZone={scenario.replay.timeZone}
+              open={signalsOpen}
+              onToggle={() => setSignalsOpen(!signalsOpen)}
+            />
+          </div>
+        )}
       </div>
 
       <div className={styles.legend}>
@@ -221,10 +236,10 @@ export default function RouteWorkspace() {
             hour={replay.clock.hour}
             playing={replay.playing}
             canPlay={replay.canPlay}
-            hasWarning={replay.comparison.hasWarning}
-            warningHour={
-              planner.showsExample ? scenario.example.warningHour : null
-            }
+            warningHours={replay.comparison.answersByHour.map(
+              (answer) => answer !== null && hasRoadWarning(answer),
+            )}
+            firstWarning={planner.example?.warningHour ?? null}
             onChange={replay.clock.goTo}
             onTogglePlaying={replay.clock.togglePlaying}
           />
@@ -234,12 +249,13 @@ export default function RouteWorkspace() {
       <div className={styles.panel}>
         <AnalysisPanel
           scenario={scenario}
-          replay={replay}
+          state={replay}
           planner={planner}
           open={panelOpen}
           onToggle={() => setPanelChoice(!panelOpen)}
           tab={tab}
           onChangeTab={setTab}
+          onShowRoute={() => showRoute?.()}
           onSelectReport={openReport}
           onLocate={view.showPoint}
           reportHeadingRef={reportHeadingRef}
