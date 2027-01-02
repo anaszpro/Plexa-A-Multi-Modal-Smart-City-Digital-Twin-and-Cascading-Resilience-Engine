@@ -38,6 +38,7 @@ export default function ClimateMobilityCard({
       }
       open={open}
       onToggle={onToggle}
+      textOnly
     >
       {response?.route_found ? (
         <div className={styles.signals}>

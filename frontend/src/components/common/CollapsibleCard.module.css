@@ -40,6 +40,11 @@
   scrollbar-color: #c4d5cb transparent;
 }
 
+/* The card cuts off what lies outside, so the focus ring is drawn inside. */
+.content:focus-visible {
+  outline-offset: -3px;
+}
+
 .content[hidden] {
   display: none;
 }
