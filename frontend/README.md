@@ -44,7 +44,7 @@ GitHub runs the same checks on every pull request that changes the frontend, and
 | Overview | `/` | Finished |
 | Route Intelligence | `/route-intelligence` | The map of the whole city, without a scenario |
 | Hurricane Ida replay | `/route-intelligence/ida` | 48 hours on the same map, with the backend. The old address `/ida` leads here |
-| Research & Evaluation | `/research` | Interim page. It shows no figures until the backend provides them |
+| Research & Evaluation | `/research` | How well the mobility model works. It shows figures only if the backend sends them |
 | Integration demo | `/integration-demo` | Test page with synthetic data, not in the menu |
 
 ## Where things are
@@ -128,6 +128,30 @@ It illustrates the planned architecture. It uses no live or modelled data.
 | Moving the map into the space between the panels | `src/components/maps/useMapView.ts` |
 | Name, dates, hours and examples of a scenario | `src/features/scenarios/scenarios.ts` |
 
+### Research & Evaluation, from top to bottom
+
+`src/features/research/ResearchPage.tsx` holds the order of the parts. The files in the first table are in `src/features/research/components/`.
+
+| What you see | File |
+| --- | --- |
+| Title and “Back to operations map” | `src/components/layout/PageHeader.tsx` |
+| Dark panel with the main figure | `MainFinding.tsx` |
+| Chart “Traffic estimate error” | `ErrorChart.tsx` |
+| Chart “Prediction interval reliability” | `CoverageChart.tsx` |
+| Orange box with the limits | `Limitations.tsx` |
+| Three cards about the other evidence | `EvidenceNotes.tsx` |
+| Table with the exact values | `BenchmarkTable.tsx` |
+| White panel around the charts and the table | `ResearchPanel.tsx` |
+
+| What happens behind it | File |
+| --- | --- |
+| Loading the results, and what to do without them | `hooks/useEvaluations.ts` |
+| Names and order of the tests and models, and the agreed range | `evaluation.ts` |
+| The sentences about limits and changes | `texts.ts` |
+| The request, and the fields that the answer needs | `src/services/evaluations/` |
+
+No figure is stored in the frontend. The limits are also read from the results: if a better model reaches the agreed range, that limit disappears by itself.
+
 ### Where the numbers in the panels come from
 
 The page calculates no route costs. It shows what the backend sends, and works out only percentages and differences.
@@ -193,8 +217,8 @@ The backend needs about half a minute to start, and its first answer takes anoth
 
 ### How a page knows that the backend is ready
 
-1. The replay calls `useBackendReadiness("ida")`, a hook in `src/hooks/useBackendReadiness.ts`.
-2. The hook asks the health check of the backend whether the data for this scenario is ready. The requests are in `src/services/health/api.ts`.
+1. The replay and Research & Evaluation call the hook in `src/hooks/useBackendReadiness.ts`. The replay also names its scenario, `ida`.
+2. The hook asks the health check of the backend. For the replay, the data of the scenario has to be ready. For Research & Evaluation, any answer is enough. The requests are in `src/services/health/api.ts`.
 3. While the backend is off or still starting, the hook asks again every 3 seconds. After two minutes it stops, and the page shows **Try again**.
 4. Once the backend is ready, the checks stop and the page loads its data. It sends no other request before that.
 
@@ -204,6 +228,7 @@ The backend needs about half a minute to start, and its first answer takes anoth
 | Incident reports | `GET /api/v1/incidents` | `src/services/incidents/api.ts` |
 | Road points near a pin | `GET /api/v1/endpoint-candidates` | `src/services/routes/api.ts` |
 | Route comparison | `POST /api/v1/routes` | `src/services/routes/api.ts` |
+| Evaluation results | `GET /api/v1/evaluations` | `src/services/evaluations/api.ts` |
 
 | Message on the page | What happened |
 | --- | --- |
@@ -213,10 +238,53 @@ The backend needs about half a minute to start, and its first answer takes anoth
 | The PLEXA backend is running, but it could not load the road network. | The backend found the files but could not use them. Its terminal shows the reason |
 | The PLEXA backend took too long to answer. | No answer within 25 seconds |
 | The PLEXA backend is running, but its data is not available. | The backend answered with error 503 |
+| Evaluation results are not connected yet | This version of the backend does not know the address. It answered with error 404 |
 | The PLEXA backend did not accept the request. | The backend answered with another 4xx error |
 | The PLEXA backend ran into a problem. | The backend answered with error 500 |
 | The PLEXA backend sent an answer this page cannot read. | The answer does not match the schema |
 | The connection to this website was lost. | The browser could not reach the website itself |
+
+### The answer to `GET /api/v1/evaluations`
+
+The backend does not have this address yet. Until it does, the page says so and shows no figures. The page reads the following format. The rows keep the column names of the files in `outputs/mobility/gradient_boosted_v1/`, and more columns do no harm. All numbers in this example are made up.
+
+```json
+{
+  "model_version": "gradient_boosted_v1",
+  "unit": "vehicles per hour",
+  "tests": {
+    "unseen_roads": "One sentence that explains this test."
+  },
+  "served_scenario": "time",
+  "all_models_metrics": [
+    {
+      "scenario": "unseen_roads",
+      "baseline": "B3_gradient_boosted",
+      "n_rows": 2000,
+      "n_segments": 20,
+      "mae": 15.0,
+      "coverage_80": 0.6
+    }
+  ],
+  "paired_comparison": [
+    {
+      "scenario": "unseen_roads",
+      "reference_baseline": "B2_road_scaled",
+      "candidate": "B3_gradient_boosted",
+      "mae_improvement_b1_minus_b2": 5.0,
+      "mae_reduction_percent": 25.0,
+      "ci95_lower": 2.0,
+      "ci95_upper": 8.0
+    }
+  ],
+  "benchmark_checks": {
+    "coverage_target": 0.8,
+    "coverage_tolerance": 0.05
+  }
+}
+```
+
+`all_models_metrics` needs one row for each model in each test, and `paired_comparison` one row for each comparison. `served_scenario` names the test whose model makes the traffic estimates on the map, because every test trains its own model. It may be missing. A missing value is `null`, never 0. If the format changes, only `src/services/evaluations/schema.ts` and `src/features/research/evaluation.ts` have to follow.
 
 ## Tests
 
@@ -228,11 +296,12 @@ There are two kinds. The tests in `tests/` check single rules in a few seconds, 
 | `replay.spec.ts` | Both examples, moving through the hours, playing, reports, the cost chart, map layers |
 | `own-route.spec.ts` | Choosing two points on the map, with the mouse and with the keyboard alone |
 | `problems.spec.ts` | What the page says when the backend is off, slow or wrong, and how it recovers. Late answers never appear at another hour |
+| `research.spec.ts` | The evaluation results: figures, limits, length of the bars, table, and the page without results |
 | `screen-sizes.spec.ts` | Seven sizes from 320 to 1920 px. Nothing sticks out, no panel covers another one, no text is smaller than 11 px |
 | `accessibility.spec.ts` | Contrast, names and labels (with axe-core), keyboard use, less motion |
 | `demonstration.spec.ts` | Both examples with the real backend, and the results that the team approved |
 
-All of them except the last one work without the backend, because the Ida data is private and GitHub does not have it. `support/stand-in-backend.ts` answers in its place. The answers are made up in `support/made-up-answers.ts`, from the two example files of the contract between backend and frontend. Their numbers are small and round, so nobody can take them for results.
+All of them except the last one work without the backend, because the Ida data is private and GitHub does not have it. `support/stand-in-backend.ts` answers in its place. The answers are made up in `support/made-up-answers.ts`, from the two example files of the contract between backend and frontend, and in `support/made-up-evaluations.ts`. Their numbers are small and round, so nobody can take them for results.
 
 `playwright.config.ts` holds the settings. On Windows the tests use the installed Edge. GitHub uses Chromium (the engine of Chrome, Edge and Opera), Firefox and WebKit (the engine of Safari). If a test fails there, the run offers a report with pictures for download.
 
@@ -243,7 +312,7 @@ All of them except the last one work without the backend, because the Ida data i
 - Climate and traffic estimates appear only for the streets of the compared routes. Traffic is a typical volume from the mobility model, not a measurement from the storm. The flood score is not a probability.
 - The backend compares one hour at a time. The tab “Replay trend” and the amber marks on the timeline therefore start with the hours that were opened. **Compare all hours** loads the rest in about two minutes.
 - For the same reason, the tab “Evidence” counts the reports with one small request per hour.
-- Research & Evaluation is not connected. The backend has no address for evaluation results.
+- Research & Evaluation waits for an address of the backend. Until then it shows no figures, only what the evidence in PLEXA means.
 - The 2024 scenario is not available in the frontend.
 - Street names and buildings on the map need an internet connection.
 - Incident reports are unverified. A report or rule match does not prove a hazard or a closed road.

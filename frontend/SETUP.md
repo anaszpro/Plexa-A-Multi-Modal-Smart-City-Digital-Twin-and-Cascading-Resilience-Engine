@@ -155,6 +155,7 @@ One browser test checks the page without a backend. It prints a few lines with `
 | `error while attempting to bind on address` | The backend already runs in another window | Use that one, or close it first |
 | The page says: “The PLEXA backend is not running, or it is still starting.” | Nothing answers at the address of the backend | Do step 4 and wait. The page goes on by itself |
 | The page says: “The PLEXA backend is running, but data for this scenario is missing: …” | A path in `cascading-api.local.json` is wrong | Correct the line with that name and start the backend again |
+| The page says: “Evaluation results are not connected yet” | The backend has no address for the results yet | Nothing, this is normal for now. The README describes the answer that the page waits for |
 | `Executable doesn't exist` in a browser test | The test browser is missing | `npx playwright install chromium` |
 
 The [README](README.md) lists every message of the page and explains which file does what.
