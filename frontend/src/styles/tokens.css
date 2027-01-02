@@ -58,6 +58,12 @@
   --color-cost-missing: #9f85d4;
   --color-cost-warning: var(--color-warning);
 
+  /* The three models on the page Research & Evaluation, checked in the same way */
+  --color-model-global: #b4c4b9;
+  --color-model-road-scaled: #7b978a;
+  --color-model-lightgbm: var(--color-teal-dark);
+  --color-outside-goal: #cb8450;
+
   /* The drawn city below the data, see components/maps/BaseMap.tsx */
   --color-map-water: #d8e6e4;
   --color-map-land: #f0eee3;

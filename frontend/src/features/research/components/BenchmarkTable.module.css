@@ -1,0 +1,76 @@
+.panel {
+  margin-top: var(--space-3);
+}
+
+.table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 8px 0 8px 14px;
+  border-bottom: 1px solid #e3eae1;
+  text-align: right;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  vertical-align: bottom;
+}
+
+.table tbody th {
+  font-weight: var(--weight-bold);
+}
+
+.source {
+  margin-top: 14px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Eight columns are too many for a small screen, so every row becomes a block. */
+@media (max-width: 1000px) {
+  .table,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 20px 36px;
+  }
+
+  .table tbody th,
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+  }
+
+  .table tbody th {
+    font-size: var(--text-md);
+  }
+
+  .table td::before {
+    color: var(--color-text-muted);
+    content: attr(data-title);
+    text-align: left;
+  }
+}

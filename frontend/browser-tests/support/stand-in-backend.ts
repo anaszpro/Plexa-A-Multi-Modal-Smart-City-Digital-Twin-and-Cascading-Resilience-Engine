@@ -10,9 +10,15 @@ import {
   getReplayHour,
   getReportPage,
 } from "./made-up-answers";
+import { getMadeUpEvaluations } from "./made-up-evaluations";
 
-/** The four addresses of the backend that the pages use. */
-type Address = "/health" | "/incidents" | "/endpoint-candidates" | "/routes";
+/** The addresses of the backend that the pages use. */
+type Address =
+  | "/health"
+  | "/incidents"
+  | "/endpoint-candidates"
+  | "/routes"
+  | "/evaluations";
 
 /** What can go wrong. A number is an error code of the backend itself. */
 export type Problem =
@@ -20,6 +26,7 @@ export type Problem =
   | "no connection"
   | "never answers"
   | "unreadable answer"
+  | 404
   | 422
   | 500
   | 503;
@@ -37,6 +44,8 @@ export class StandInBackend {
   metresToRoad = 12;
   /** False: there is no way from the start to the destination. */
   routeExists = true;
+  /** The results on the page Research & Evaluation. */
+  evaluations = getMadeUpEvaluations();
 
   private readonly problems = new Map<Address, Problem>();
   private readonly heldBack = new Map<string, Promise<void>>();
@@ -97,6 +106,8 @@ export class StandInBackend {
             this.routeExists,
           ),
         });
+      case "/evaluations":
+        return route.fulfill({ json: this.evaluations });
     }
   }
 

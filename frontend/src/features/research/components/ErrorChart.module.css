@@ -1,0 +1,71 @@
+.tests {
+  display: grid;
+  gap: 15px;
+  margin: 17px 0;
+}
+
+.tests > li {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.test h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.test p {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+/* The line on the left is zero. */
+.bars {
+  display: grid;
+  gap: 3px;
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.bars li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 15px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+}
+
+.bars i {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+
+.key {
+  display: grid;
+  gap: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.key b {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 600px) {
+  .tests > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
