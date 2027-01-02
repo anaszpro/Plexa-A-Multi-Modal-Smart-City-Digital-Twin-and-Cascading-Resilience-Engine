@@ -25,7 +25,24 @@ test("the main figure comes with everything that belongs to it", async ({
     "20 street segments with 2,000 hourly counts",
     "2.0 to 8.0 vehicles per hour lower",
     "made_up_v0",
+    "Not this one, but the one from “Later years”",
   ]);
+});
+
+test("the main figure never speaks for the map, even without a name for its model", async ({
+  page,
+  backend,
+}) => {
+  backend.evaluations.served_scenario = null;
+  await page.goto(ADDRESS);
+
+  const finding = findPanel(page, "Can PLEXA estimate traffic on roads");
+  await expect(finding.getByRole("definition").last()).toHaveText(
+    "Not named in these results",
+  );
+  await expect(page.getByRole("main")).toContainText(
+    "So the result on unseen roads must not be read as the quality of the map.",
+  );
 });
 
 test("the limits stand on the same page", async ({ page }) => {

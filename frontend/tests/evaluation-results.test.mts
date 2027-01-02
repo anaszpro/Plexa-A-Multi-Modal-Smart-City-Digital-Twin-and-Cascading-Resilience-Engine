@@ -8,6 +8,7 @@ import {
 import {
   describeImprovement,
   describeInterval,
+  describeMapModel,
   findLimits,
 } from "@/features/research/texts";
 import type { Evaluations } from "@/services/evaluations/schema";
@@ -100,7 +101,7 @@ describe("the limits next to the main figure", () => {
     assert.deepEqual(getLimits(getMadeUpEvaluations()), [
       "Unseen roads: 60.0% of the measured values lie inside the 80% prediction interval. The agreed range is 75% to 85%, so the interval is too narrow.",
       "Later years: the error of LightGBM is 10.0% higher than that of the road-scaled baseline (22.0 against 20.0 vehicles per hour).",
-      "Traffic on the map: every test trains its own model. The map uses the one from “Later years”, not the one from “Unseen roads”.",
+      "Traffic on the map: every test trains its own model. The map uses the one from “Later years”, so the result on unseen roads does not describe the map.",
     ]);
   });
 
@@ -110,12 +111,15 @@ describe("the limits next to the main figure", () => {
     assert.match(getLimits(evaluations)[0], /so the interval is too wide\.$/);
   });
 
-  it("say nothing about the map if the backend does not say it", () => {
-    const evaluations = getMadeUpEvaluations();
-    evaluations.served_scenario = null;
-    assert.ok(
-      getLimits(evaluations).every((limit) => !limit.startsWith("Traffic")),
-    );
+  it("warn about the map even if the backend does not name its model", () => {
+    for (const unnamed of [null, undefined, ""]) {
+      const evaluations = getMadeUpEvaluations();
+      evaluations.served_scenario = unnamed;
+      assert.equal(
+        getLimits(evaluations).at(-1),
+        "Traffic on the map: every test trains its own model, and these results do not say which one the map uses. So the result on unseen roads must not be read as the quality of the map.",
+      );
+    }
   });
 
   it("disappear when a better model removes them", () => {
@@ -127,6 +131,23 @@ describe("the limits next to the main figure", () => {
     evaluations.served_scenario = "unseen_roads";
     assert.deepEqual(getLimits(evaluations), []);
   });
+});
+
+describe("the model behind the map", () => {
+  const SENTENCES = [
+    ["time", "Not this one, but the one from “Later years”"],
+    ["new_model", "Not this one, but the one from “new_model”"],
+    ["unseen_roads", "This one"],
+    [null, "Not named in these results"],
+  ] as const;
+
+  for (const [served, sentence] of SENTENCES) {
+    it(`is described for ${served ?? "an answer without a name"}`, () => {
+      const evaluations = getMadeUpEvaluations();
+      evaluations.served_scenario = served;
+      assert.equal(describeMapModel(evaluations), sentence);
+    });
+  }
 });
 
 describe("the sentences about a change", () => {

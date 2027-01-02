@@ -16,7 +16,7 @@ import MainFinding from "./components/MainFinding";
 import { getCoverageGoal, getTestResults, MAIN_TEST } from "./evaluation";
 import { useEvaluations } from "./hooks/useEvaluations";
 import styles from "./ResearchPage.module.css";
-import { findLimits } from "./texts";
+import { describeMapModel, findLimits } from "./texts";
 
 /** How well the mobility model works, from top to bottom. All figures come from the backend. */
 export default function ResearchPage() {
@@ -89,6 +89,7 @@ function ResearchContent({
           result={mainResult}
           unit={unit}
           modelVersion={modelVersion}
+          mapModel={describeMapModel(evaluations)}
         />
       )}
       <div className={styles.charts}>
