@@ -21,6 +21,8 @@ const FAILURE_MESSAGES = {
   "data-unavailable":
     "The PLEXA backend is running, but its data is not available.",
   "request-rejected": "The PLEXA backend did not accept the request.",
+  "not-offered":
+    "This version of the PLEXA backend does not offer this information.",
   "backend-error": "The PLEXA backend ran into a problem.",
   "unreadable-answer":
     "The PLEXA backend sent an answer this page cannot read.",
@@ -127,6 +129,7 @@ const backendErrorSchema = z.object({
 function findFailure(status: number, answer: unknown): Failure {
   // Without the backend's format, the error came from Next.js: it found no backend.
   if (!backendErrorSchema.safeParse(answer).success) return "backend-offline";
+  if (status === 404) return "not-offered";
   if (status === 503) return "data-unavailable";
   return status >= 500 ? "backend-error" : "request-rejected";
 }

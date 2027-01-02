@@ -85,6 +85,14 @@ describe("a request that fails", () => {
     );
   });
 
+  it("notices an address that the backend does not have", async () => {
+    answerWith(backendError, 404);
+    await assert.rejects(
+      requestJson("/evaluations", schema),
+      failsWith("not-offered"),
+    );
+  });
+
   it("separates a rejected request from a backend problem", async () => {
     answerWith(backendError, 422);
     await assert.rejects(

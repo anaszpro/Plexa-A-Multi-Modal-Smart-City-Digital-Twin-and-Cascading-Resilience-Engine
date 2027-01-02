@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { describeFailure } from "@/services/api-client";
+import { ApiError, describeFailure, type Failure } from "@/services/api-client";
 
 // A short wait after the user changes something. Dragging the time slider over 20 hours
 // then sends one request for the last hour instead of 20.
@@ -17,6 +17,8 @@ export interface PlannedRequest<Answer> {
 interface FailedRequest {
   key: string;
   message: string;
+  /** What went wrong, for a page that treats one of the reasons in its own way. */
+  reason?: Failure;
 }
 
 /**
@@ -45,9 +47,13 @@ export function useRequests<Answer>(requests: PlannedRequest<Answer>[]) {
       if (signal.aborted) return;
       waitRef.current = 0;
       setAnswers((current) => ({ ...current, [key]: answer }));
-    } catch (reason) {
+    } catch (error) {
       if (signal.aborted) return;
-      setFailure({ key, message: describeFailure(whatFailed, reason) });
+      setFailure({
+        key,
+        message: describeFailure(whatFailed, error),
+        reason: error instanceof ApiError ? error.failure : undefined,
+      });
     }
   });
 

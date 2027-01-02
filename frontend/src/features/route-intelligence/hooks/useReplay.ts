@@ -24,7 +24,10 @@ interface ReplayOptions {
  * route comparison. All of them use the same moment.
  */
 export function useReplay({ scenario, route, evidenceOpen }: ReplayOptions) {
-  const backend = useBackendReadiness(scenario?.id ?? null);
+  const backend = useBackendReadiness({
+    backend: scenario !== null,
+    scenarioId: scenario?.id,
+  });
   const backendReady = backend.readiness.state === "ready";
 
   const clock = useReplayClock(scenario);
