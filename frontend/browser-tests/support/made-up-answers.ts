@@ -148,13 +148,42 @@ const busy: FoundRoutes["routes"] = {
   },
 };
 
-/** Draws a route between two road points: straight, or around a corner. */
-function drawBetween(route: Route, start: RoadPoint, end: RoadPoint): Route {
+/** All routes leave the start on the same street, as the routes of an example often do. */
+const sharedStreet: Street = {
+  lion_segment_id: "MADE-UP-SHARED",
+  street: "Made-up Shared Street",
+  distance_m: 40,
+  estimated_vehicles_per_hour: 0,
+  climate_flood_report_score: 0.001,
+  climate_alert: false,
+  has_safety_warning: false,
+};
+
+/** Splits the first street of a route, so that it begins with the shared one. */
+function addSharedStreet(route: Route): Route {
+  const [first, ...others] = route.geometry.features;
+  const rest = first.properties.distance_m - sharedStreet.distance_m;
+  const features = [
+    { ...first, properties: sharedStreet },
+    { ...first, properties: { ...first.properties, distance_m: rest } },
+    ...others,
+  ];
+  return { ...route, geometry: { ...route.geometry, features } };
+}
+
+/** Draws a route between two road points: almost straight, or around a corner. */
+function drawBetween(
+  directRoute: Route,
+  start: RoadPoint,
+  end: RoadPoint,
+): Route {
+  const route = addSharedStreet(directRoute);
   const a: [number, number] = [start.longitude, start.latitude];
   const b: [number, number] = [end.longitude, end.latitude];
   const corner: [number, number] = [a[0], b[1]];
+  const turn: [number, number] = [a[0], a[1] + (b[1] - a[1]) * 0.4];
   const { features } = route.geometry;
-  const corners = features.length === 1 ? [a, b] : [a, corner, b];
+  const corners = features.length === 2 ? [a, turn, b] : [a, turn, corner, b];
 
   return {
     ...route,

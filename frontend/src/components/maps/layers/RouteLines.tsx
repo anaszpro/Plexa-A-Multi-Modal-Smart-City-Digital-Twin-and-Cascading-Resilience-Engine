@@ -26,7 +26,10 @@ interface RouteLinesProps {
   warningsVisible: boolean;
 }
 
-/** The two compared routes, and a warning sign on every street with a linked report. */
+/**
+ * The two compared routes, and a warning sign on every street with a linked report. Each
+ * route has its own pane: where both use the same street, the recommended one lies on top.
+ */
 export default memo(function RouteLines({
   response,
   linesVisible,
@@ -36,23 +39,26 @@ export default memo(function RouteLines({
 
   return (
     <>
-      <Pane name="routes" style={{ zIndex: PANE_ORDER.routes }}>
+      <Pane name="shortest-route" style={{ zIndex: PANE_ORDER.shortestRoute }}>
+        {linesVisible && response.changed_from_shortest && (
+          <RouteLine
+            label="Shortest route"
+            route={shortest}
+            color="var(--color-route-shortest)"
+            dashed
+          />
+        )}
+      </Pane>
+      <Pane
+        name="recommended-route"
+        style={{ zIndex: PANE_ORDER.recommendedRoute }}
+      >
         {linesVisible && (
-          <>
-            {response.changed_from_shortest && (
-              <RouteLine
-                label="Shortest route"
-                route={shortest}
-                color="var(--color-route-shortest)"
-                dashed
-              />
-            )}
-            <RouteLine
-              label="Recommended route"
-              route={recommended}
-              color="var(--color-route-recommended)"
-            />
-          </>
+          <RouteLine
+            label="Recommended route"
+            route={recommended}
+            color="var(--color-route-recommended)"
+          />
         )}
       </Pane>
 

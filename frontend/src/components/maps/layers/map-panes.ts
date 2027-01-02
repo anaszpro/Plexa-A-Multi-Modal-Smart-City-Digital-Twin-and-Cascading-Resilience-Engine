@@ -4,6 +4,7 @@
  */
 export const PANE_ORDER = {
   city: 150,
-  routes: 390,
+  shortestRoute: 380,
+  recommendedRoute: 390,
   names: 420,
 } as const;
