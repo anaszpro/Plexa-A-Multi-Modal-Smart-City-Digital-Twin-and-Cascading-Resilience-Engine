@@ -177,6 +177,32 @@ test("draws both routes, and the layers turn them off", async ({
   await expect(layers).toContainText("Not available yet");
 });
 
+test("draws the recommended route in front of the shortest one", async ({
+  page,
+  replay,
+}) => {
+  await replay.press("Show on map");
+  // Hour 23 is already loaded now. Its lines must not change when it is opened again.
+  await replay.press("Before the warning");
+  await expect(replay.results).toContainText("The shortest route stays");
+  await replay.press("First warning");
+  await expect(replay.results).toContainText("47.7%");
+
+  // Both routes leave A on the same street, in the direction of the height of B.
+  const [a, b] = await Promise.all(["A", "B"].map(findPin));
+  const middle = a.y + (b.y - a.y) * 0.25;
+  for (const offset of [0, 3, 6, 9, 12]) {
+    await page.mouse.move(a.x, middle + offset);
+    await expect(page.getByRole("tooltip")).toContainText("Recommended route");
+  }
+
+  async function findPin(letter: string) {
+    const pin = replay.map.getByText(letter, { exact: true });
+    const { x, y, width, height } = (await pin.boundingBox())!;
+    return { x: x + width / 2, y: y + height / 2 };
+  }
+});
+
 test("says so when there is no way between two points", async ({
   backend,
   replay,

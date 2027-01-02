@@ -7,7 +7,7 @@ export class ReplayPage {
   readonly timeline: Locator;
   readonly results: Locator;
   readonly map: Locator;
-  /** The lines of the routes on the map. */
+  /** The lines of both routes on the map. */
   readonly routeLines: Locator;
 
   constructor(private readonly page: Page) {
@@ -20,7 +20,9 @@ export class ReplayPage {
     this.map = page.getByRole("region", {
       name: /^(Map of New York City|Choose a road point)/,
     });
-    this.routeLines = page.locator(".leaflet-routes-pane path");
+    this.routeLines = page.locator(
+      ".leaflet-shortest-route-pane path, .leaflet-recommended-route-pane path",
+    );
   }
 
   /** Opens the page and waits until it reacts to clicks. */
