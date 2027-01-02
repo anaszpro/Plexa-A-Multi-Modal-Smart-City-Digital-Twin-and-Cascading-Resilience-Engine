@@ -1,6 +1,7 @@
 import type { Evaluations } from "@/services/evaluations/schema";
 import {
   getCoverageGoal,
+  getTestBehindMap,
   getTestResults,
   type Improvement,
   type Interval,
@@ -37,6 +38,15 @@ export function describeInterval([lowest, highest]: Interval, unit?: string) {
   return [start, "to", large, unit, last].filter(Boolean).join(" ");
 }
 
+/** Whether the map uses the model of the main figure. The page says this in every case. */
+export function describeMapModel(evaluations: Evaluations) {
+  const test = getTestBehindMap(evaluations);
+  if (!test) return "Not named in these results";
+  return test.id === MAIN_TEST
+    ? "This one"
+    : `Not this one, but the one from “${test.name}”`;
+}
+
 export interface Limit {
   topic: string;
   text: string;
@@ -70,11 +80,14 @@ export function findLimits(evaluations: Evaluations): Limit[] {
     });
   }
 
-  const served = tests.find(({ id }) => id === evaluations.served_scenario);
-  if (main && served && served !== main) {
+  const behindMap = getTestBehindMap(evaluations);
+  if (main && behindMap?.id !== MAIN_TEST) {
+    const result = `the result on ${main.name.toLowerCase()}`;
     limits.push({
       topic: "Traffic on the map",
-      text: `every test trains its own model. The map uses the one from “${served.name}”, not the one from “${main.name}”.`,
+      text: behindMap
+        ? `every test trains its own model. The map uses the one from “${behindMap.name}”, so ${result} does not describe the map.`
+        : `every test trains its own model, and these results do not say which one the map uses. So ${result} must not be read as the quality of the map.`,
     });
   }
 

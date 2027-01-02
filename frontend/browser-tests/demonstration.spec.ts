@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { expectBackend, takePicture } from "./support/rehearsal";
 import { ReplayPage } from "./support/replay-page";
 
 /**
@@ -9,20 +10,7 @@ import { ReplayPage } from "./support/replay-page";
  * The report shows a picture of every step: npx playwright show-report
  */
 
-test.beforeEach(async ({ request }) => {
-  const health = await request.get("/api/v1/health");
-  expect(health.ok(), "Is the backend running and ready? See SETUP.md").toBe(
-    true,
-  );
-});
-
-async function takePicture(page: Page, name: string) {
-  await page.waitForTimeout(1_500); // The map moves, and the street names arrive.
-  await test.info().attach(name, {
-    body: await page.screenshot(),
-    contentType: "image/png",
-  });
-}
+test.beforeEach(({ request }) => expectBackend(request));
 
 const CHURCH_AVENUE = [
   {
@@ -131,4 +119,83 @@ test("hour 23 has 7,941 reports, and none of them is verified", async ({
   );
   await expect(results).toContainText("New in the last hour837");
   await takePicture(page, "The reports of hour 23");
+});
+
+/** The time of a replay hour in New York, for example "10 PM" for hour 23. */
+function getTime(hour: number, options: Intl.DateTimeFormatOptions) {
+  // Hour 1 begins at midnight in New York, which is 4:00 in UTC.
+  return new Intl.DateTimeFormat("en-US", {
+    ...options,
+    timeZone: "America/New_York",
+  }).format(Date.UTC(2021, 8, 1, 3 + hour));
+}
+
+test("after the preparation nothing loads again, and every panel shows the same hour", async ({
+  page,
+}) => {
+  test.setTimeout(12 * 60_000); // The backend compares 96 hours, about 2 seconds each.
+  const replay = new ReplayPage(page);
+  const { results, timeline, estimates } = replay;
+  const examples = ["Church Avenue", "Ocean Parkway"];
+  let comparisons = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/v1/routes")) comparisons += 1;
+  });
+  await replay.open();
+  await replay.openTab("Replay trend");
+
+  for (const example of examples) {
+    await test.step(`${example}: compare all hours`, async () => {
+      await replay.chooseExample(example);
+      await replay.press("Compare all hours");
+      await expect(results).not.toContainText("of 48 hours compared", {
+        timeout: 5 * 60_000,
+      });
+      await takePicture(page, `${example}, the chart of all hours`);
+    });
+  }
+
+  const askedOnce = 2 * 48; // Both examples, every hour.
+  expect(comparisons).toBe(askedOnce);
+  await replay.leaveAndReturn();
+
+  for (const example of examples) {
+    await replay.chooseExample(example);
+    for (const hour of [1, 22, 23, 24, 48]) {
+      await test.step(`${example}, hour ${hour}`, async () => {
+        await replay.goToHour(hour);
+        const time = getTime(hour, { hour: "numeric" });
+        const day = getTime(hour, { month: "short", day: "numeric" });
+        const title = `Hour ${hour} · ${day} · ${time}`;
+
+        await expect(timeline).toContainText(`Hour ${hour} / 48`);
+        await expect(results).toContainText(`hour ${hour} of 48`);
+        await expect(estimates).toContainText(`Estimates for ${time} – `);
+
+        await replay.openTab("Comparison");
+        const read = (row: string) =>
+          replay.getCells("Route comparison", row).allInnerTexts();
+        const costs = await read("Modeled cost");
+        const [coverage] = await read("Traffic coverage");
+        const [linkedReports] = await read("Linked reports");
+        await expect(estimates).toContainText(
+          coverage === "0%" ? "None for these streets" : `${coverage} covered`,
+        );
+
+        await replay.openTab("Replay trend");
+        await expect(results).toContainText(title);
+        await expect(results.getByRole("definition")).toHaveText(costs);
+
+        await replay.openTab("Evidence");
+        await expect(results).toContainText(title);
+        const linked = results.getByRole("list", {
+          name: "Reports linked to these routes",
+        });
+        await expect(linked.getByRole("listitem")).toHaveCount(
+          Number(linkedReports),
+        );
+      });
+    }
+  }
+  expect(comparisons).toBe(askedOnce);
 });

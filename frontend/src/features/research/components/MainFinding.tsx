@@ -6,6 +6,8 @@ interface MainFindingProps {
   result: TestResult;
   unit: string;
   modelVersion: string;
+  /** Whether the map uses this model or another one. */
+  mapModel: string;
 }
 
 /** The dark panel: the question, the main figure, and what belongs to this figure. */
@@ -13,6 +15,7 @@ export default function MainFinding({
   result: { name, errors, improvement, streetSegments, hourlyCounts },
   unit,
   modelVersion,
+  mapModel,
 }: MainFindingProps) {
   const [, baseline, model] = errors;
 
@@ -62,6 +65,10 @@ export default function MainFinding({
         <div>
           <dt>Model version</dt>
           <dd>{modelVersion}</dd>
+        </div>
+        <div>
+          <dt>Model behind the map</dt>
+          <dd>{mapModel}</dd>
         </div>
       </dl>
     </section>

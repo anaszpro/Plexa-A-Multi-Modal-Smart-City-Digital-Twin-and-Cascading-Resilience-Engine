@@ -18,7 +18,7 @@ const chromium = {
   channel: process.platform === "win32" ? "msedge" : "chromium",
 };
 
-const DEMONSTRATION = "demonstration.spec.ts";
+const DEMONSTRATION = "demonstration*.spec.ts";
 
 export default defineConfig({
   testDir: "browser-tests",

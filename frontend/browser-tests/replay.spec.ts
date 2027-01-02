@@ -161,6 +161,36 @@ test("compares all 48 hours in one chart", async ({ page, replay }) => {
   await expect(rows.nth(23)).toHaveText(/23\s*275\.0\s*143\.8\s*47\.7%/);
 });
 
+test("keeps all compared hours when other routes and pages are opened", async ({
+  page,
+  backend,
+  replay,
+}) => {
+  const examples = ["Church Avenue", "Ocean Parkway"];
+  const countComparisons = () =>
+    backend.requests.filter((name) => name.startsWith("/routes")).length;
+
+  await replay.openTab("Replay trend");
+  for (const example of examples) {
+    await replay.chooseExample(example);
+    await replay.press("Compare all hours");
+    await expect(replay.results).not.toContainText("of 48 hours compared", {
+      timeout: 20_000,
+    });
+  }
+  expect(countComparisons()).toBe(2 * 48);
+
+  await replay.leaveAndReturn();
+
+  // With the real backend this takes minutes, so a presentation must not need it twice.
+  await page.getByText("Show the numbers as a table").click();
+  for (const example of examples) {
+    await replay.chooseExample(example);
+    await expect(replay.results.getByRole("row")).toHaveCount(49);
+  }
+  expect(countComparisons()).toBe(2 * 48);
+});
+
 test("draws both routes, and the layers turn them off", async ({
   page,
   replay,

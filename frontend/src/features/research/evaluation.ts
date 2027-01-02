@@ -42,6 +42,15 @@ const TEST_NAMES: Record<string, string> = {
 
 export type Interval = [lowest: number, highest: number];
 
+/**
+ * The test whose model makes the traffic estimates on the map. Every test trains its own
+ * model, so this is usually not the model of the main figure. Null if the backend does not
+ * name it.
+ */
+export function getTestBehindMap({ served_scenario: id }: Evaluations) {
+  return id ? { id, name: TEST_NAMES[id] ?? id } : null;
+}
+
 /** LightGBM against the road-scaled baseline. Above 0, LightGBM has the lower error. */
 export interface Improvement {
   amount: number;

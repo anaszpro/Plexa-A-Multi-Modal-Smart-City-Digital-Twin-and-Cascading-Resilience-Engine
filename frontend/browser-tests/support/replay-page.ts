@@ -33,6 +33,23 @@ export class ReplayPage {
     await reactRuns;
   }
 
+  /** Opens every page of the menu, and then the replay again. */
+  async leaveAndReturn() {
+    const menu = this.page.getByRole("navigation", { name: "Main navigation" });
+    for (const [name, address] of [
+      ["Overview", "/"],
+      ["Research & Evaluation", "/research"],
+      ["Route Intelligence", "/route-intelligence"],
+    ]) {
+      await menu.getByRole("link", { name }).click();
+      await this.page.waitForURL(address);
+    }
+    await this.page
+      .getByRole("link", { name: "Start Hurricane Ida replay" })
+      .click();
+    await this.page.waitForURL("/route-intelligence/ida");
+  }
+
   async press(button: string) {
     await this.page.getByRole("button", { name: button }).click();
   }

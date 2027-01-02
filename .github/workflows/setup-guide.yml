@@ -1,0 +1,91 @@
+# GitHub follows frontend/SETUP.md on two new Macs, one with an Apple chip and one with an
+# Intel chip. It does this whenever the guide, or something that the guide installs, changes.
+# The Ida data is private and not on GitHub, so the backend only has to start here and say
+# that its data is missing. The replay itself needs a person with the data.
+name: Setup guide on a Mac
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/setup-guide.yml"
+      - "frontend/SETUP.md"
+      - "frontend/package.json"
+      - "frontend/package-lock.json"
+      - "frontend/playwright.config.ts"
+  push:
+    branches: [feature/frontend]
+    paths:
+      - ".github/workflows/setup-guide.yml"
+      - "frontend/SETUP.md"
+      - "frontend/package.json"
+      - "frontend/package-lock.json"
+      - "frontend/playwright.config.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-guide-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    name: Website (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false # If one Mac fails, the other one still finishes.
+      matrix:
+        mac: [macos-latest, macos-15-intel]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Step 2 of the guide, install the website
+        run: |
+          npm ci
+          cp .env.example .env.local
+      - name: Step 5, test the rules behind the pages
+        run: npm test
+      - name: Step 5, test all pages in the engines of Chrome and Safari
+        run: |
+          npx playwright install chromium webkit
+          npx playwright test --project=chromium --project=webkit
+      - name: Keep the report with pictures of the failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-${{ matrix.mac }}
+          path: frontend/playwright-report
+          retention-days: 14
+
+  backend:
+    name: Backend without data (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Miniforge
+        run: |
+          curl -fsSLo miniforge.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-$(uname -m).sh"
+          bash miniforge.sh -b
+      # This line comes from the guide itself, so the two can never differ.
+      - name: Step 3, create the Python environment
+        run: ~/miniforge3/bin/$(grep "^conda create" frontend/SETUP.md) --yes
+      - name: Step 4, start the backend
+        timeout-minutes: 3
+        run: |
+          export PYTHONPATH="$PWD/backend/src"
+          echo '{"locations": {}}' > no-data.json
+          ~/miniforge3/envs/plexa-backend/bin/python -B -m plexa.cascading.api --config no-data.json &
+          until curl --silent http://127.0.0.1:8000/health > health.json; do sleep 1; done
+          cat health.json
+          grep --quiet '"ida":{"state":"assets_unavailable"' health.json
